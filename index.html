@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matri – Doctor-guided women's health, from planning to postpartum</title>
+<meta name="description" content="Demo of a women's and maternity health platform for India: pregnancy tracker, doctor dashboard, library and marketplace.">
+<style>
+:root{--bg:#FBF8F1;--card:#fff;--ink:#1F2D24;--mute:#5E6B62;--forest:#23402F;--sage:#A9BFA8;--sage2:#E1EAE0;--blush:#EBCFCB;--blush2:#F7E8E5;--lav:#DCD5EA;--line:#E4DFD2;--red:#9C2B2B;--redbg:#FBEAEA}
+@media(prefers-color-scheme:dark){:root{--bg:#141C17;--card:#1D2922;--ink:#F1EEE6;--mute:#B5C0B8;--forest:#BFD8C2;--sage:#5E7A62;--sage2:#243329;--blush:#5A3F3C;--blush2:#2D2322;--lav:#3A3450;--line:#33433A;--red:#FFB4B4;--redbg:#3E1D1F}}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;color:var(--forest);font-weight:600;line-height:1.15}
+h1{font-size:clamp(2.2rem,6vw,4rem);max-width:16ch}h2{font-size:clamp(1.6rem,3.5vw,2.2rem);margin-bottom:10px}h3{font-size:1.15rem;margin-bottom:6px}
+:focus-visible{outline:3px solid var(--forest);outline-offset:2px}
+.w{max-width:1080px;margin:0 auto;padding:0 20px}.sec{padding:44px 0}
+.demo{background:var(--forest);color:var(--bg);font-size:.82rem;text-align:center;padding:7px 10px}
+header{position:sticky;top:0;z-index:9;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:14px;min-height:62px;flex-wrap:wrap;padding:6px 0}
+.logo{font-family:Georgia,serif;font-size:1.5rem;font-weight:700;color:var(--forest);text-decoration:none;margin-right:auto}
+.nav a.l{color:var(--mute);text-decoration:none;font-size:.92rem;padding:4px 2px}.nav a.l[aria-current]{color:var(--forest);border-bottom:2px solid var(--forest)}
+@media(max-width:820px){.nav{overflow-x:auto;flex-wrap:nowrap}.nav a.l{white-space:nowrap}}
+.btn{background:var(--forest);color:var(--bg);border:0;border-radius:999px;padding:11px 22px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.o{background:none;color:var(--forest);border:1.5px solid var(--forest)}.btn.s{padding:6px 14px;font-size:.88rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}.card p,.mute{color:var(--mute)}
+.g2,.g3,.g4{display:grid;gap:16px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:860px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center;padding:56px 0}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}.hero p{font-size:1.12rem;color:var(--mute);margin:16px 0 24px;max-width:48ch}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.band{background:var(--sage2)}.blush{background:var(--blush2)}
+label{display:block;font-size:.88rem;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:var(--card);color:var(--ink)}
+.tag{display:inline-block;font-size:.75rem;background:var(--lav);color:var(--forest);padding:2px 10px;border-radius:999px}
+.alert{background:var(--redbg);border:1.5px solid var(--red);color:var(--red);border-radius:16px;padding:16px 20px}.alert h3{color:var(--red)}
+.ok{background:var(--sage2);border-radius:14px;padding:12px 16px}
+.msg{min-height:1.3em;margin-top:8px;font-size:.92rem}.err{color:var(--red)}
+.tl{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin:14px 0}
+@media(max-width:700px){.tl{grid-template-columns:repeat(10,1fr)}}
+.tl button{border:0;border-radius:8px;padding:8px 0;background:var(--sage2);color:var(--forest);cursor:pointer;font:inherit;font-size:.78rem}
+.tl button.past{background:var(--sage);color:#10231a}.tl button.now{background:var(--forest);color:var(--bg)}.tl button.sel{outline:3px solid var(--blush)}
+.big{font-family:Georgia,serif;font-size:2.6rem;color:var(--forest);line-height:1}
+.bar{height:10px;background:var(--sage2);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--forest)}
+ul.c{list-style:none;padding:0}ul.c li{padding:9px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}ul.c input{width:18px;height:18px;margin-top:4px;accent-color:var(--forest)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:9px 8px;border-top:1px solid var(--line)}.tw{overflow-x:auto}
+.pimg{height:110px;border-radius:14px;display:grid;place-items:center;font-family:Georgia,serif;font-size:1.8rem;color:var(--forest);margin-bottom:10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px;font:inherit;cursor:pointer}.tabs button[aria-pressed=true]{background:var(--forest);color:var(--bg)}
+.view{display:none}.view.on{display:block}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);font-size:.85rem}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<div class="demo">Demo build. All health content, people, prices and records are sample data. Nothing is clinically reviewed or sent anywhere.</div>
+<header><div class="w nav"><a class="logo" href="#home">Matri</a><span id="links" style="display:contents"></span><select id="lang" aria-label="Language" style="width:auto;padding:6px 10px"><option value="en">EN</option><option value="gu">ગુજ</option><option value="hi">हिं</option></select><span id="auth"></span></div></header>
+<main class="w" id="main" tabindex="-1">
+
+<!-- HOME -->
+<div class="view" id="v-home">
+<div class="hero"><div><h1 data-i="h1">Your journey to motherhood deserves more than an app.</h1>
+<p data-i="sub">Personalised, doctor-guided support through every stage of women's health, from planning a pregnancy to recovery and beyond.</p>
+<div class="row"><a class="btn" href="#pregnancy" data-i="c1">Start your journey</a><a class="btn o" href="#login-doctor" data-i="c2">For healthcare professionals</a></div></div>
+<div class="card" style="background:linear-gradient(160deg,var(--sage2),var(--blush2))"><span class="tag">Live tracker preview</span>
+<h3 style="margin-top:10px">Enter your last period date</h3><label for="hl">First day of last menstrual period (LMP)</label><input type="date" id="hl">
+<div id="hres" class="msg"></div></div></div>
+<div class="sec"><h2 data-i="st">One journey, three stages</h2><div class="g3">
+<div class="card"><h3>Preconception</h3><p>Cycle and fertile-window education, nutrition and a pre-pregnancy checklist.</p><p><a href="#preconception">Explore</a></p></div>
+<div class="card"><h3>Pregnancy</h3><p>Week-by-week tracker, ANC reminders, symptom log and doctor appointments.</p><p><a href="#pregnancy">Explore</a></p></div>
+<div class="card"><h3>Postpartum</h3><p>Recovery for the mother first: healing, feeding, mental wellness and follow-ups.</p><p><a href="#postpartum">Explore</a></p></div></div></div>
+<div class="sec band" style="margin:0 -20px;padding:44px 20px"><h2>Built around your doctor</h2><div class="g3">
+<div class="card"><h3>Doctor-set care plans</h3><p>Schedules and alerts are set by your clinician, not by the app.</p></div>
+<div class="card"><h3>Shared with your consent</h3><p>You choose who sees your records, including your partner.</p></div>
+<div class="card"><h3>Indian context</h3><p>Designed for Indian diets, antenatal practice and regional languages (languages planned, English in this demo).</p></div></div></div>
+<div class="sec"><h2>Frequently asked questions</h2>
+<details class="card" style="margin-bottom:8px"><summary><b>Does this replace my doctor?</b></summary><p>No. It supports your care. It does not diagnose, prescribe or handle emergencies.</p></details>
+<details class="card" style="margin-bottom:8px"><summary><b>Is this live?</b></summary><p>No. This is a working demo with sample data. A real launch needs a secure backend, clinical review and legal review.</p></details>
+<details class="card"><summary><b>Are the testimonials real?</b></summary><p>There are none yet. We will only show genuine ones with permission.</p></details></div></div>
+
+<!-- PRECONCEPTION -->
+<div class="view" id="v-preconception"><div class="sec"><h2>Planning a pregnancy</h2><p class="mute">Educational estimates only. They are not a diagnosis and cycles vary.</p></div>
+<div class="g2"><div class="card"><h3>Fertile window estimate</h3><label for="pl">First day of last period</label><input type="date" id="pl">
+<label for="pc">Usual cycle length (days)</label><input type="number" id="pc" value="28" min="21" max="45"><div id="pres" class="msg"></div></div>
+<div class="card"><h3>Pre-pregnancy checklist (sample)</h3><ul class="c" id="pcl"></ul><a class="btn s" href="#book">Talk to a doctor</a></div></div></div>
+
+<!-- PREGNANCY -->
+<div class="view" id="v-pregnancy"><div class="sec"><h2>Your pregnancy</h2>
+<div class="card" id="onb"><h3>Set up your pregnancy</h3><label for="lmp">First day of last menstrual period</label><input type="date" id="lmp">
+<div class="row" style="margin-top:12px"><button class="btn" id="lmpgo">Calculate</button><button class="btn o" id="lmpclr">Clear</button></div><div id="lmpmsg" class="msg"></div></div>
+<div id="pregbody" hidden>
+<div class="g3" style="margin-top:16px"><div class="card"><p>Gestational age</p><div class="big" id="ga"></div></div><div class="card"><p>Estimated due date</p><div class="big" id="edd" style="font-size:1.7rem"></div><p id="left"></p></div><div class="card"><p>Trimester</p><div class="big" id="tri" style="font-size:1.7rem"></div><div class="bar" style="margin-top:12px"><i id="prog"></i></div></div></div>
+<h3 style="margin-top:22px">Week-by-week journey</h3><div class="tl" id="tl"></div>
+<div class="card" id="wk"></div>
+<div class="g2" style="margin-top:16px"><div class="card"><h3>Antenatal visits and scans (sample schedule)</h3><p class="mute">Your doctor sets your real schedule.</p><ul class="c" id="anc"></ul></div>
+<div class="card"><h3>This week's checklist</h3><ul class="c" id="chk"></ul></div></div>
+<div class="g2" style="margin-top:16px"><div class="card"><h3>Symptom log</h3><label for="sy">Symptom</label><select id="sy"><option>Nausea</option><option>Back pain</option><option>Swelling of feet</option><option>Headache</option><option>Heartburn</option><option>Vaginal bleeding</option><option>Reduced baby movement</option><option>Other</option></select>
+<label for="sv">Severity</label><select id="sv"><option>Mild</option><option>Moderate</option><option>Severe</option></select><label for="sn">Note (optional)</label><input id="sn" maxlength="120">
+<button class="btn s" id="syadd" style="margin-top:10px">Add to log</button><div id="syw"></div><ul class="c" id="syl"></ul></div>
+<div class="card"><h3>Mood today</h3><div class="tabs" id="mood"></div><div id="moodm" class="msg mute"></div><h3 style="margin-top:14px">Medication reminder (demo)</h3><label for="mn">Name and dose as prescribed by your doctor</label><input id="mn" maxlength="60"><label for="mt">Time</label><input type="time" id="mt"><button class="btn s" id="mad" style="margin-top:10px">Add reminder</button><ul class="c" id="ml"></ul></div></div>
+<div class="g2" style="margin-top:16px"><div class="card"><h3>Reports and documents</h3><p class="mute">Demo: only the file name is kept on this device. Nothing is uploaded.</p><label for="df">Add a report (PDF, JPG or PNG, up to 5 MB)</label><input type="file" id="df" accept=".pdf,.jpg,.jpeg,.png"><div id="dm" class="msg"></div><ul class="c" id="dl2"></ul></div><div class="card"><h3>Partner updates</h3><p class="mute">Your partner sees nothing unless you agree.</p><label for="pn">Partner name</label><input id="pn" maxlength="40"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="pcn" style="width:18px;height:18px;margin-top:4px"> I agree to share my pregnancy week and next appointment with my partner</label><div id="pv" class="ok" style="margin-top:10px"></div></div></div>
+<div class="alert" style="margin-top:16px" role="alert"><h3 data-i="ah">Seek urgent care now if you have</h3><span data-i="at">Heavy bleeding, severe constant abdominal pain, severe headache with blurred vision or swelling, fits, fluid leaking, or reduced or absent baby movements. Go to the nearest hospital or call emergency services. This app is not an emergency service.</span></div>
+</div></div></div>
+
+<!-- HIGH RISK -->
+<div class="view" id="v-highrisk"><div class="sec"><h2>Additional supervision</h2><p class="mute">For patients a clinician has placed under extra monitoring. No automatic risk prediction. Flags use clinician-set limits.</p></div>
+<div class="g2"><div class="card"><h3>Record a reading</h3><div class="g3"><div><label for="bs">BP systolic</label><input type="number" id="bs"></div><div><label for="bd">BP diastolic</label><input type="number" id="bd"></div><div><label for="bg">Blood sugar mg/dL</label><input type="number" id="bg"></div></div>
+<details style="margin-top:12px"><summary>Clinician limits (sample values; your doctor sets these)</summary><div class="g3"><div><label for="ls">Systolic ≥</label><input type="number" id="ls" value="140"></div><div><label for="ld">Diastolic ≥</label><input type="number" id="ld" value="90"></div><div><label for="lg">Sugar ≥</label><input type="number" id="lg" value="200"></div></div></details>
+<button class="btn" id="hradd" style="margin-top:12px">Save reading</button><div id="hrmsg" class="msg"></div></div>
+<div class="card"><h3>Reading history</h3><div class="tw"><table><thead><tr><th>Time</th><th>BP</th><th>Sugar</th><th>Flag</th><th>Doctor review</th></tr></thead><tbody id="hrt"></tbody></table></div><div id="hre" class="mute">No readings yet. Add your first reading.</div></div></div></div>
+
+<!-- DELIVERY -->
+<div class="view" id="v-delivery"><div class="sec"><h2>Preparing for birth</h2></div><div class="g2"><div class="card"><h3>Hospital bag checklist (sample)</h3><ul class="c" id="bag"></ul></div>
+<div class="card"><h3>Your birth preferences</h3><label for="bp">Notes to discuss with your doctor</label><textarea id="bp" rows="5" maxlength="500" placeholder="Support person, pain relief questions, feeding plans..."></textarea><button class="btn s" id="bps" style="margin-top:10px">Save notes</button><div id="bpm" class="msg"></div></div></div></div>
+
+<!-- POSTPARTUM -->
+<div class="view" id="v-postpartum"><div class="sec"><h2>Recovery for the mother</h2></div><div class="g3">
+<div class="card"><h3>First week</h3><p>Rest, wound or stitch care as advised, feeding support, and watching for warning signs.</p></div>
+<div class="card"><h3>Weeks 2 to 6</h3><p>Gradual activity, pelvic floor education, nutrition, sleep and emotional wellbeing.</p></div>
+<div class="card"><h3>Follow-up</h3><p>Postnatal check, contraception discussion and vaccination reminders set by your doctor.</p></div></div>
+<div class="alert" style="margin-top:16px" role="alert"><h3>Warning signs after delivery</h3>Heavy bleeding, fever, severe pain, foul-smelling discharge, chest pain or breathlessness, severe low mood or thoughts of self-harm. Get urgent medical help.</div></div>
+
+<!-- LIBRARY -->
+<div class="view" id="v-library"><div class="sec"><h2>Knowledge library</h2><p class="mute">Sample articles. They show the review fields and are not yet reviewed by a clinician.</p>
+<div class="row" style="margin:14px 0"><input id="lq" placeholder="Search articles" aria-label="Search articles" style="max-width:320px"><select id="lc" aria-label="Category" style="max-width:220px"></select></div><div class="g3" id="lib"></div><p id="lemp" class="mute" hidden>No articles match. Try another word or category.</p></div></div>
+
+<!-- SHOP -->
+<div class="view" id="v-shop"><div class="sec"><h2>Maternity marketplace</h2><p class="mute">Demo products and demo prices. No payment is taken.</p>
+<div class="row" style="margin:14px 0"><input id="sq" placeholder="Search products" aria-label="Search products" style="max-width:300px"><select id="sc" aria-label="Product category" style="max-width:240px"></select><button class="btn o s" id="wlb">Wishlist (<span id="wlc">0</span>)</button><button class="btn s" id="cartb">Cart (<span id="cc">0</span>)</button></div>
+<div class="g4" id="prod"></div><p id="semp" class="mute" hidden>No products match.</p>
+<div class="card" id="cart" hidden style="margin-top:18px"><h3>Your cart</h3><div id="cartl"></div><div class="row" style="margin-top:10px"><b id="ct"></b><button class="btn" id="co">Checkout (demo)</button></div><div id="com" class="msg"></div></div></div></div>
+
+<!-- BOOK -->
+<div class="view" id="v-book"><div class="sec"><h2>Book an appointment (demo)</h2><div class="card" style="max-width:520px"><label for="bdoc">Doctor</label><select id="bdoc"><option>Dr. Sample A (Obstetrics)</option><option>Dr. Sample B (Gynaecology)</option></select><label for="bdt">Date and time</label><input type="datetime-local" id="bdt"><button class="btn" id="bgo" style="margin-top:12px">Request appointment</button><div id="bm" class="msg"></div><ul class="c" id="bl"></ul></div></div></div>
+
+<!-- LOGIN -->
+<div class="view" id="v-login"><div class="sec"><div class="card" style="max-width:460px;margin:auto"><h2>Sign in (demo)</h2><p class="mute">Demo only, no real accounts. Choose a role to see role-based routing.</p>
+<label for="le">Email</label><input type="email" id="le" placeholder="you@example.com"><label for="lr">Role</label><select id="lr"><option value="mother">Mother</option><option value="doctor">Doctor</option><option value="admin">Administrator</option></select>
+<button class="btn" id="lgo" style="margin-top:14px">Sign in</button><div id="lm" class="msg"></div></div></div></div>
+
+<!-- DOCTOR -->
+<div class="view" id="v-doctor"><div class="sec"><h2>Doctor dashboard</h2><p class="mute">Sample patients only. Note changes are written to the audit trail.</p>
+<div class="g2"><div class="card"><h3>Patients</h3><div class="tw"><table><thead><tr><th>Name</th><th>Gest. age</th><th>Category</th><th>Flag</th></tr></thead><tbody id="dp"></tbody></table></div></div>
+<div class="card" id="dpd"><p class="mute">Select a patient to view the summary.</p></div></div></div></div>
+
+<!-- ADMIN -->
+<div class="view" id="v-admin"><div class="sec"><h2>Administrator</h2><p class="mute">Admins manage verification, content and orders. They do not see clinical records.</p>
+<div class="g2"><div class="card"><h3>Doctor verification</h3><ul class="c" id="av"></ul></div><div class="card"><h3>Content review status</h3><ul class="c" id="ac"></ul></div></div>
+<div class="card" style="margin-top:16px"><h3>Audit log</h3><ul class="c" id="al"><li class="mute">No entries yet.</li></ul></div></div></div>
+
+<!-- MOTHER DASH -->
+<div class="view" id="v-dashboard"><div class="sec"><h2 id="dh">Welcome</h2><div id="db"></div></div></div>
+</main>
+<footer><div class="w"><p><b>Matri</b> (temporary, configurable brand name). Education and reminders only. Not medical advice, diagnosis or emergency care. Privacy policy, terms and consent notices to be added after legal review under applicable Indian law.</p></div></footer>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={lmp:'',sel:null,sym:[],med:[],appt:[],hr:[],cart:{},wish:{},role:null,done:{},audit:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem('matri-demo')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('matri-demo',JSON.stringify(S))}catch(e){}};
+const DAY=864e5,fmt=d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+function ga(l){const t=new Date(l+'T00:00:00'),d=Math.floor((Date.now()-t)/DAY);return d}
+/* nav */
+const ROUTES=['home','preconception','pregnancy','highrisk','delivery','postpartum','library','shop','book','login','doctor','admin','dashboard'];
+const LBL={home:'Home',preconception:'Planning',pregnancy:'Pregnancy',highrisk:'Monitoring',delivery:'Delivery',postpartum:'Postpartum',library:'Library',shop:'Shop'};
+function route(){let h=location.hash.slice(1)||'home';if(h.startsWith('login-'))h='login';if(!ROUTES.includes(h))h='home';
+ if(h==='doctor'&&S.role!=='doctor')h='login';if(h==='admin'&&S.role!=='admin')h='login';if(h==='dashboard'&&S.role!=='mother')h='login';
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+h));
+ $('#links').innerHTML=Object.keys(LBL).map(k=>`<a class="l" href="#${k}" ${k===h?'aria-current="page"':''}>${LBL[k]}</a>`).join('');
+ renderAuth();applyLang();if(h==='login'&&location.hash==='#login-doctor')$('#lr').value='doctor';
+ ({home:rHome,preconception:rPre,pregnancy:rPreg,highrisk:rHR,delivery:rDel,library:rLib,shop:rShop,book:rBook,doctor:rDoc,admin:rAdm,dashboard:rDash}[h]||(()=>{}))();scrollTo(0,0)}
+function renderAuth(){const a=$('#auth');a.innerHTML=S.role?`<a class="btn s" href="#${S.role==='mother'?'dashboard':S.role}">My ${S.role==='mother'?'dashboard':S.role==='doctor'?'portal':'admin'}</a> <button class="btn o s" id="lo">Sign out</button>`:`<a class="btn s" href="#login">Sign in</a>`;
+ const lo=$('#lo');if(lo)lo.onclick=()=>{S.role=null;save();location.hash='home';route()}}
+addEventListener('hashchange',route);
+/* checklists */
+function list(el,items,key){el.innerHTML='';items.forEach((t,i)=>{const id=key+i,li=document.createElement('li'),c=document.createElement('input');c.type='checkbox';c.id=id;c.checked=!!S.done[id];c.onchange=()=>{S.done[id]=c.checked;save()};const l=document.createElement('label');l.htmlFor=id;l.textContent=t;li.append(c,l);el.append(li)})}
+/* home */
+function rHome(){const i=$('#hl');i.onchange=()=>{const r=$('#hres');if(!i.value){r.textContent='';return}const d=ga(i.value);if(d<0||d>300){r.className='msg err';r.textContent='Enter a date within the last 10 months.';return}r.className='msg';r.innerHTML=`About <b>${Math.floor(d/7)} weeks ${d%7} days</b>. Estimated due date ${fmt(new Date(new Date(i.value+'T00:00:00').getTime()+280*DAY))}. <a href="#pregnancy">Set up your tracker</a>`}}
+function rPre(){list($('#pcl'),['Book a preconception visit with your doctor','Ask about folic acid as advised for you','Review vaccination history with your doctor','Discuss existing health conditions and medicines','Balanced diet, regular movement, avoid tobacco and alcohol'],'pc');
+ const f=()=>{const v=$('#pl').value,c=+$('#pc').value,r=$('#pres');if(!v||!(c>=21&&c<=45)){r.className='msg';r.textContent='Enter the last period date and a cycle length between 21 and 45.';return}const o=new Date(new Date(v+'T00:00:00').getTime()+(c-14)*DAY);r.className='msg ok';r.textContent=`Estimated ovulation around ${fmt(o)}. Fertile window about ${fmt(new Date(o-5*DAY))} to ${fmt(new Date(+o+DAY))}. This is an estimate, not medical advice.`};$('#pl').onchange=f;$('#pc').oninput=f}
+/* pregnancy */
+const WK=[[4,'Tiny cluster of cells settling in','Missed period, tiredness.'],[8,'About the size of a raspberry','Nausea and breast tenderness are common.'],[12,'About the size of a lime','Energy often improves.'],[16,'About the size of an avocado','You may feel a flutter soon.'],[20,'About the size of a banana','Halfway. Movements are usually felt.'],[24,'About the size of an ear of corn','Back ache and swelling may appear.'],[28,'About the size of an aubergine','Third trimester begins.'],[32,'About the size of a squash','Breathlessness and heartburn are common.'],[36,'About the size of a papaya','Baby may settle head-down.'],[40,'Ready to meet you','Stay close to your hospital plan.']];
+const ANC=[[8,'First antenatal visit and dating scan'],[12,'Early blood tests and scan, as advised'],[20,'Detailed anomaly scan, as advised'],[24,'Glucose screening, as advised'],[28,'Visit and vaccines, as advised'],[32,'Growth review, as advised'],[36,'Birth plan discussion'],[38,'Weekly visits, as advised']];
+const CHK=['Drink water through the day','Take medicines only as prescribed','Eat iron and protein rich foods from your usual diet','10 to 15 minutes of gentle walking if your doctor agrees','Note any new symptoms'];
+function rPreg(){const has=!!S.lmp;$('#pregbody').hidden=!has;$('#onb').hidden=has;if(!has){$('#lmpgo').onclick=()=>{const v=$('#lmp').value,m=$('#lmpmsg'),d=v?ga(v):-1;if(!v||d<0||d>294){m.className='msg err';m.textContent='Enter a valid LMP date within the last 42 weeks.';return}S.lmp=v;S.sel=null;save();rPreg()};return}
+ const d=ga(S.lmp),w=Math.min(40,Math.floor(d/7)+1),cur=Math.floor(d/7),sel=S.sel||Math.max(1,w);
+ $('#ga').textContent=`${Math.floor(d/7)}w ${d%7}d`;const edd=new Date(new Date(S.lmp+'T00:00:00').getTime()+280*DAY);$('#edd').textContent=fmt(edd);
+ const left=280-d;$('#left').textContent=left>0?`${left} days to go (estimate)`:'Past the estimated date. Please speak to your doctor.';
+ $('#tri').textContent=cur<13?'First':cur<27?'Second':'Third';$('#prog').style.width=Math.min(100,d/280*100)+'%';
+ const tl=$('#tl');tl.innerHTML='';for(let i=1;i<=40;i++){const b=document.createElement('button');b.textContent=i;b.setAttribute('aria-label','Week '+i);b.className=(i<w?'past ':'')+(i===w?'now ':'')+(i===sel?'sel':'');b.onclick=()=>{S.sel=i;rPreg()};tl.append(b)}
+ const k=[...WK].reverse().find(x=>x[0]<=sel)||WK[0];$('#wk').innerHTML=`<span class="tag">Sample content, not yet reviewed</span><h3 style="margin-top:8px">Week ${sel}</h3><p><b>Baby:</b> ${k[1]}.</p><p><b>You:</b> ${k[2]}</p>`;
+ $('#anc').innerHTML=ANC.map(([x,t])=>`<li><span><b>Week ${x}</b>: ${t}<br><span class="tag">${cur>x?'Past':cur>=x-2?'Due now':'Upcoming'}</span></span></li>`).join('');
+ list($('#chk'),CHK,'ck'+sel+'_');$('#lmpclr').onclick=()=>{S.lmp='';save();rPreg()};
+ const mo=$('#mood');mo.innerHTML='';['Calm','Happy','Tired','Anxious','Low'].forEach(m=>{const b=document.createElement('button');b.textContent=m;b.setAttribute('aria-pressed',S.mood===m);b.onclick=()=>{S.mood=m;save();rPreg()};mo.append(b)});
+ $('#moodm').textContent=S.mood==='Low'||S.mood==='Anxious'?'Feeling this way is common. If it lasts or worries you, tell your doctor.':S.mood?'Logged for today.':'How are you feeling?';
+ $('#syadd').onclick=()=>{const s=$('#sy').value,v=$('#sv').value;S.sym.unshift({t:new Date().toLocaleString('en-IN'),s,v,n:$('#sn').value.trim()});$('#sn').value='';save();rSym(s,v)};rSym();
+ $('#mad').onclick=()=>{const n=$('#mn').value.trim(),t=$('#mt').value;if(!n||!t)return;S.med.unshift({n,t});$('#mn').value='';save();rMed()};rMed();rDocs();rPart()}
+function rSym(s,v){const w=$('#syw'),u=$('#syl');w.innerHTML='';if(s&&(['Vaginal bleeding','Reduced baby movement'].includes(s)||v==='Severe'))w.innerHTML='<div class="alert" role="alert" style="margin-top:10px">This can be serious. Contact your doctor or go to the nearest hospital now. Do not wait for a reply here.</div>';
+ u.innerHTML=S.sym.length?S.sym.slice(0,6).map(x=>`<li><span>${esc(x.s)} (${x.v}) <span class="mute">${esc(x.t)} ${esc(x.n)}</span></span></li>`).join(''):'<li class="mute">No symptoms logged yet.</li>'}
+function rMed(){$('#ml').innerHTML=S.med.length?S.med.map((m,i)=>`<li><span>${esc(m.t)}: ${esc(m.n)} <button class="btn o s" data-d="${i}">Remove</button></span></li>`).join(''):'<li class="mute">No reminders yet.</li>';document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.med.splice(+b.dataset.d,1);save();rMed()})}
+/* high risk */
+function rHR(){$('#hradd').onclick=()=>{const s=+$('#bs').value,d=+$('#bd').value,g=+$('#bg').value,m=$('#hrmsg');if(!(s||g)){m.className='msg err';m.textContent='Enter a blood pressure or a sugar value.';return}
+ const f=[];if(s&&s>=+$('#ls').value||d&&d>=+$('#ld').value)f.push('BP');if(g&&g>=+$('#lg').value)f.push('Sugar');S.hr.unshift({t:new Date().toLocaleString('en-IN'),bp:s&&d?s+'/'+d:'-',g:g||'-',f:f.join(', ')});save();
+ m.className='msg '+(f.length?'err':'');m.textContent=f.length?'Above your doctor’s limit. Contact your clinician today. If you feel unwell, go to the nearest hospital.':'Saved. Within the limits set.';rHRt()};rHRt()}
+function rHRt(){$('#hre').hidden=!!S.hr.length;$('#hrt').innerHTML=S.hr.map(r=>`<tr><td>${esc(r.t)}</td><td>${r.bp}</td><td>${r.g}</td><td>${r.f?'<b style="color:var(--red)">'+r.f+'</b>':'Normal'}</td><td>Awaiting review</td></tr>`).join('')}
+function rDel(){list($('#bag'),['Hospital and ID documents, medical file','Loose comfortable clothing','Sanitary pads and nursing bra','Baby clothes, wraps and nappies','Phone, charger and important numbers'],'bg');$('#bp').value=S.bp||'';$('#bps').onclick=()=>{S.bp=$('#bp').value;save();$('#bpm').textContent='Saved on this device only.'}}
+/* library */
+const ART=[['Understanding your first antenatal visit','Pregnancy','5 min','Week 4-12'],['Eating well in pregnancy: everyday Indian meals','Nutrition','6 min','All'],['What happens at the anomaly scan','Investigations and scans','4 min','Week 18-22'],['Signs that labour may be starting','Labour and delivery','5 min','Week 36+'],['Getting started with breastfeeding','Breastfeeding','7 min','Postpartum'],['Healing after a caesarean','Postpartum recovery','6 min','Postpartum'],['Understanding PCOS','PCOS','6 min','Planning'],['Choosing contraception after birth','Contraception','5 min','Postpartum'],['Tracking your menstrual cycle','Menstrual health','4 min','Planning']];
+function rLib(){const c=$('#lc');if(!c.options.length)['All categories',...new Set(ART.map(a=>a[1]))].forEach(x=>c.add(new Option(x)));
+ const f=()=>{const q=$('#lq').value.toLowerCase(),k=c.value,r=ART.filter(a=>(k==='All categories'||a[1]===k)&&a[0].toLowerCase().includes(q));$('#lemp').hidden=!!r.length;$('#lib').innerHTML=r.map(a=>`<div class="card"><span class="tag">Sample, not reviewed</span><h3 style="margin-top:8px">${a[0]}</h3><p>${a[1]} · ${a[2]} read · ${a[3]}</p><p style="font-size:.85rem">Author: sample. Medical reviewer: pending. Last reviewed: not yet. References: pending.</p></div>`).join('')};$('#lq').oninput=f;c.onchange=f;f()}
+/* shop */
+const PR=[['Pregnancy support pillow','Pregnancy pillows',1299],['Maternity kurta','Maternity clothing',899],['Stretch-friendly leggings','Maternity clothing',599],['Nursing pads (pack)','Breastfeeding products',349],['Breast pump (manual)','Lactation accessories',1499],['Fragrance-free body lotion','Skincare and personal care',399],['Postpartum recovery wrap','Postpartum recovery products',999],['Muslin swaddle set','Baby care essentials',549]];
+const TINT=['var(--sage2)','var(--blush2)','var(--lav)'];
+function rShop(){const c=$('#sc');if(!c.options.length)['All categories',...new Set(PR.map(a=>a[1]))].forEach(x=>c.add(new Option(x)));
+ const f=()=>{const q=$('#sq').value.toLowerCase(),k=c.value,r=PR.map((p,i)=>[...p,i]).filter(p=>(k==='All categories'||p[1]===k)&&p[0].toLowerCase().includes(q));$('#semp').hidden=!!r.length;
+ $('#prod').innerHTML=r.map(p=>`<div class="card"><div class="pimg" style="background:${TINT[p[3]%3]}">${p[0][0]}</div><h3>${p[0]}</h3><p>${p[1]}</p><p><b>₹${p[2]}</b> <span class="tag">demo price</span></p><div class="row"><button class="btn s" data-a="${p[3]}">Add to cart</button><button class="btn o s" data-w="${p[3]}" aria-pressed="${!!S.wish[p[3]]}">${S.wish[p[3]]?'Saved':'Wishlist'}</button></div></div>`).join('');
+ document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{S.cart[b.dataset.a]=(S.cart[b.dataset.a]||0)+1;save();cart()});document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.wish[b.dataset.w]=!S.wish[b.dataset.w];save();f();cart()})};
+ $('#sq').oninput=f;c.onchange=f;f();cart();$('#cartb').onclick=()=>{$('#cart').hidden=!$('#cart').hidden};$('#wlb').onclick=()=>{const w=Object.keys(S.wish).filter(k=>S.wish[k]).map(k=>PR[k][0]);$('#com').textContent=w.length?'Wishlist: '+w.join(', '):'Your wishlist is empty.';$('#cart').hidden=false};
+ $('#co').onclick=()=>{if(!Object.keys(S.cart).length){$('#com').textContent='Your cart is empty. Add a product first.';return}S.cart={};save();cart();$('#com').textContent='Demo checkout complete. No payment was taken and no order was placed.'}}
+function cart(){const k=Object.keys(S.cart).filter(i=>S.cart[i]>0);$('#cc').textContent=k.reduce((a,i)=>a+S.cart[i],0);$('#wlc').textContent=Object.values(S.wish).filter(Boolean).length;
+ $('#cartl').innerHTML=k.length?k.map(i=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:6px 0"><span>${PR[i][0]} × ${S.cart[i]}</span><span>₹${PR[i][2]*S.cart[i]} <button class="btn o s" data-r="${i}">Remove</button></span></div>`).join(''):'<p class="mute">Your cart is empty.</p>';
+ $('#ct').textContent='Total ₹'+k.reduce((a,i)=>a+PR[i][2]*S.cart[i],0)+' (demo)';document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{delete S.cart[b.dataset.r];save();cart()})}
+/* booking */
+function rBook(){const l=()=>{$('#bl').innerHTML=S.appt.length?S.appt.map(a=>`<li><span>${esc(a.d)}: ${esc(a.t)} <span class="tag">requested</span></span></li>`).join(''):'<li class="mute">No appointments yet.</li>'};l();
+ $('#bgo').onclick=()=>{const v=$('#bdt').value,m=$('#bm');if(!v||new Date(v)<new Date()){m.className='msg err';m.textContent='Choose a future date and time.';return}S.appt.unshift({d:$('#bdoc').value,t:new Date(v).toLocaleString('en-IN')});save();m.className='msg';m.textContent='Request recorded in this demo. No clinic has been contacted.';l()}}
+/* login */
+$('#lgo').onclick=()=>{const e=$('#le').value.trim(),m=$('#lm');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){m.className='msg err';m.textContent='Enter a valid email address.';return}S.role=$('#lr').value;save();location.hash=S.role==='mother'?'dashboard':S.role;route()};
+/* dashboards */
+const PT=[['Patient A',-168,'Routine','BP high'],['Patient B',-210,'Under supervision',''],['Patient C',-70,'Routine',''],['Patient D',-250,'Under supervision','Sugar high']];
+function rDoc(){$('#dp').innerHTML=PT.map((p,i)=>{const d=-p[1];return`<tr style="cursor:pointer" tabindex="0" data-p="${i}"><td>${p[0]}</td><td>${Math.floor(d/7)}w ${d%7}d</td><td>${p[2]}</td><td>${p[3]||'None'}</td></tr>`}).join('');
+ document.querySelectorAll('[data-p]').forEach(r=>{const o=()=>pat(+r.dataset.p);r.onclick=o;r.onkeydown=e=>{if(e.key==='Enter')o()}})}
+function pat(i){const p=PT[i],d=-p[1],edd=new Date(Date.now()+(280-d)*DAY);$('#dpd').innerHTML=`<h3>${p[0]}</h3><p>Gestational age ${Math.floor(d/7)}w ${d%7}d · EDD ${fmt(edd)}<br>Category: ${p[2]} (set by clinician) · Flag: ${p[3]||'None'}</p><label for="cn">Clinical note</label><textarea id="cn" rows="3" maxlength="400"></textarea><button class="btn s" id="cns" style="margin-top:8px">Save note</button><label for="ra">Assign a reminder</label><select id="ra"><option>Repeat blood pressure check</option><option>Review scan report</option><option>Follow-up visit</option></select><div class="row" style="margin-top:8px"><button class="btn o s" id="as">Assign reminder</button><button class="btn o s" id="dl">Download summary</button></div><div id="am" class="msg"></div><div id="cnm" class="msg"></div>`;
+ $('#as').onclick=()=>{S.audit.unshift(`${new Date().toLocaleString('en-IN')}: Doctor assigned "${$('#ra').value}" to ${p[0]}`);save();$('#am').textContent='Reminder assigned (demo) and logged in the audit trail.'};
+ $('#dl').onclick=()=>{const t=`Patient summary (sample data, not a medical record)\n${p[0]}\nGestational age: ${Math.floor(d/7)}w ${d%7}d\nEDD: ${fmt(edd)}\nCategory: ${p[2]}\nFlag: ${p[3]||'None'}`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=p[0].replace(/ /g,'-')+'-summary.txt';a.click()};
+ $('#cns').onclick=()=>{const n=$('#cn').value.trim();if(!n){$('#cnm').className='msg err';$('#cnm').textContent='Write a note first.';return}S.audit.unshift(`${new Date().toLocaleString('en-IN')}: Doctor added a note on ${p[0]}`);save();$('#cnm').className='msg';$('#cnm').textContent='Note saved (demo) and logged in the audit trail.';$('#cn').value=''}}
+const DOCS=['Dr. Sample A','Dr. Sample B','Dr. Sample C'];
+function rAdm(){S.ver=S.ver||{};$('#av').innerHTML=DOCS.map((d,i)=>`<li><span>${d} <span class="tag">${S.ver[i]?'Verified':'Pending'}</span> ${S.ver[i]?'':`<button class="btn s" data-v="${i}">Verify (check registration first)</button>`}</span></li>`).join('');
+ document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.ver[b.dataset.v]=1;S.audit.unshift(`${new Date().toLocaleString('en-IN')}: Admin verified ${DOCS[b.dataset.v]}`);save();rAdm()});
+ $('#ac').innerHTML=ART.slice(0,5).map(a=>`<li><span>${a[0]} <span class="tag">Awaiting medical review</span></span></li>`).join('');
+ $('#al').innerHTML=S.audit.length?S.audit.slice(0,8).map(a=>`<li>${esc(a)}</li>`).join(''):'<li class="mute">No entries yet.</li>'}
+function rDash(){$('#dh').textContent='Welcome';const has=!!S.lmp,d=has?ga(S.lmp):0;
+ $('#db').innerHTML=has?`<div class="g3"><div class="card"><p>Gestational age</p><div class="big">${Math.floor(d/7)}w ${d%7}d</div></div><div class="card"><p>Due date</p><div class="big" style="font-size:1.7rem">${fmt(new Date(new Date(S.lmp+'T00:00:00').getTime()+280*DAY))}</div></div><div class="card"><p>Appointments</p><div class="big">${S.appt.length}</div></div></div><div class="row" style="margin-top:16px"><a class="btn" href="#pregnancy">Open my tracker</a><a class="btn o" href="#book">Book appointment</a><a class="btn o" href="#library">Read articles</a></div>`:`<div class="card"><h3>Nothing here yet</h3><p>Add your last period date to see your week, due date and reminders.</p><a class="btn" href="#pregnancy">Set up my pregnancy</a></div>`}
+function rDocs(){const u=$('#dl2');S.docs=S.docs||[];u.innerHTML=S.docs.length?S.docs.map((d,i)=>`<li><span>${esc(d.n)} <span class="mute">${d.s} KB</span> <button class="btn o s" data-x="${i}">Remove</button></span></li>`).join(''):'<li class="mute">No reports added yet.</li>';
+ document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{S.docs.splice(+b.dataset.x,1);save();rDocs()});
+ $('#df').onchange=e=>{const f=e.target.files[0],m=$('#dm');if(!f)return;if(!/\.(pdf|jpe?g|png)$/i.test(f.name)){m.className='msg err';m.textContent='Use a PDF, JPG or PNG file.';return}if(f.size>5242880){m.className='msg err';m.textContent='This file is larger than 5 MB.';return}S.docs.push({n:f.name,s:Math.round(f.size/1024)});save();rDocs();m.className='msg';m.textContent='Added to this demo list.';e.target.value=''}}
+function rPart(){$('#pn').value=S.pn||'';$('#pcn').checked=!!S.pcn;const f=()=>{S.pn=$('#pn').value.trim();S.pcn=$('#pcn').checked;save();const d=ga(S.lmp);$('#pv').textContent=S.pcn&&S.pn?`Update for ${S.pn}: week ${Math.floor(d/7)+1} of pregnancy. Next appointment: ${S.appt[0]?S.appt[0].t:'none booked'}.`:'Sharing is off. Add a name and tick the consent box to preview what your partner would see.'};$('#pn').oninput=f;$('#pcn').onchange=f;f()}
+const L={gu:{h1:'માતૃત્વની તમારી યાત્રા એક એપ કરતાં વધુ માટે લાયક છે.',sub:'વ્યક્તિગત, ડૉક્ટર-માર્ગદર્શિત સહાય, ગર્ભધારણના આયોજનથી લઈને પ્રસૂતિ પછીની રિકવરી સુધી.',c1:'તમારી યાત્રા શરૂ કરો',c2:'આરોગ્ય વ્યાવસાયિકો માટે',st:'એક યાત્રા, ત્રણ તબક્કા',ah:'આ હોય તો તરત તબીબી સારવાર લો',at:'વધુ રક્તસ્રાવ, તીવ્ર સતત પેટનો દુખાવો, ઝાંખા દેખાવ સાથે તીવ્ર માથાનો દુખાવો અથવા સોજો, આંચકી, પાણી નીકળવું, અથવા બાળકની હલનચલન ઓછી થવી કે બંધ થવી. નજીકની હૉસ્પિટલ જાઓ અથવા ઇમરજન્સી સેવાને ફોન કરો. આ એપ ઇમરજન્સી સેવા નથી.'},
+hi:{h1:'मातृत्व की आपकी यात्रा एक ऐप से कहीं ज़्यादा की हक़दार है।',sub:'व्यक्तिगत, डॉक्टर-निर्देशित सहायता, गर्भधारण की योजना से लेकर प्रसव के बाद की रिकवरी तक।',c1:'अपनी यात्रा शुरू करें',c2:'स्वास्थ्य पेशेवरों के लिए',st:'एक यात्रा, तीन चरण',ah:'ये हो तो तुरंत इलाज लें',at:'ज़्यादा रक्तस्राव, तेज़ लगातार पेट दर्द, धुंधला दिखने के साथ तेज़ सिरदर्द या सूजन, दौरे, पानी बहना, या बच्चे की हलचल कम या बंद होना। नज़दीकी अस्पताल जाएँ या आपातकालीन सेवा को कॉल करें। यह ऐप आपातकालीन सेवा नहीं है।'}};
+function applyLang(){const l=S.lang||'en';$('#lang').value=l;document.documentElement.lang=l;document.querySelectorAll('[data-i]').forEach(n=>{if(!n.dataset.en)n.dataset.en=n.textContent;n.textContent=(L[l]&&L[l][n.dataset.i])||n.dataset.en})}
+$('#lang').onchange=e=>{S.lang=e.target.value;save();applyLang()};
+route();
+</script></body></html>
