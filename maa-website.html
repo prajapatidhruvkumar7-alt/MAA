@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAA – Personalised care for every stage of your women’s health journey</title>
+<meta name="description" content="MAA: pregnancy and postpartum education, reminders and appointment support for women in India. Demo design preview.">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400;600&family=Anek+Gujarati:wght@400;600&family=Anek+Latin:wght@400;600&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAF6F1; --surface:#FFFFFF; --ink:#2E1F33; --muted:#6B5A70;
+  --plum:#4A2756; --rose:#B8647A; --rose-soft:#F1DDE1; --lav:#E9E1F2; --line:#E6DCE3;
+  --alert:#9C2B2B; --alert-bg:#FBEAEA;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#1D1422;--surface:#2A1D30;--ink:#F5EDF3;--muted:#C4B3C9;--plum:#D9B8E6;--rose:#E58BA2;--rose-soft:#3C2A40;--lav:#33253A;--line:#43324A;--alert:#FFB4B4;--alert-bg:#3E1D1F}
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:"Segoe UI","Noto Sans Gujarati","Noto Sans Devanagari",system-ui,sans-serif;line-height:1.6;font-size:17px}
+h1,h2,h3{font-family:Georgia,"Noto Serif Gujarati","Noto Serif Devanagari",serif;font-weight:600;line-height:1.2;color:var(--plum)}
+h1{font-size:clamp(2.2rem,6vw,3.8rem);max-width:15ch}
+h2{font-size:clamp(1.6rem,4vw,2.3rem);margin-bottom:.6rem}
+h3{font-size:1.2rem;margin-bottom:.3rem}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+section{padding:64px 0}
+.demo-bar{background:var(--plum);color:#fff;font-size:.85rem;text-align:center;padding:8px 12px}
+@media (prefers-color-scheme:dark){.demo-bar{color:#1D1422}}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+.logo{font-family:Georgia,serif;font-size:1.4rem;font-weight:700;color:var(--plum);text-decoration:none;letter-spacing:.02em}
+.logo span{color:var(--rose)}
+.nav nav{display:flex;gap:20px;font-size:.95rem}
+.nav nav a{text-decoration:none;color:var(--muted)}
+.nav nav a:hover{color:var(--plum)}
+@media(max-width:760px){.nav nav{display:none}}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{background:none;border:0;padding:6px 12px;font:inherit;font-size:.85rem;color:var(--muted);cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--plum);color:var(--bg)}
+.btn{display:inline-block;background:var(--plum);color:var(--bg);padding:13px 26px;border-radius:999px;text-decoration:none;font-weight:600;border:0;font:inherit;font-weight:600;cursor:pointer}
+.btn.alt{background:transparent;color:var(--plum);border:1.5px solid var(--plum)}
+.hero{display:grid;gap:40px;grid-template-columns:1.1fr .9fr;align-items:center;padding-top:56px}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+.hero p.lead{font-size:1.15rem;color:var(--muted);max-width:46ch;margin:18px 0 28px}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap}
+.hero-card{background:linear-gradient(160deg,var(--lav),var(--rose-soft));border-radius:28px;padding:28px;position:relative}
+.ring{width:150px;height:150px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:conic-gradient(var(--rose) 0 var(--p,50%),var(--line) 0)}
+.ring div{width:118px;height:118px;border-radius:50%;background:var(--surface);display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring b{font-family:Georgia,serif;font-size:2.2rem;color:var(--plum)}
+.ring small{color:var(--muted);font-size:.75rem}
+.hero-card p{text-align:center;color:var(--ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px}
+.grid3{display:grid;gap:18px;grid-template-columns:repeat(3,1fr)}
+.grid2{display:grid;gap:18px;grid-template-columns:repeat(2,1fr)}
+@media(max-width:860px){.grid3,.grid2{grid-template-columns:1fr}}
+.card p{color:var(--muted);font-size:.97rem}
+.steps{counter-reset:s;display:grid;gap:18px;grid-template-columns:repeat(3,1fr)}
+@media(max-width:860px){.steps{grid-template-columns:1fr}}
+.steps li{list-style:none;counter-increment:s;padding-left:54px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:var(--lav);color:var(--plum);display:grid;place-items:center;font-weight:700}
+.steps p{color:var(--muted);font-size:.97rem}
+.band{background:var(--lav)}
+/* dashboard */
+.phone{max-width:390px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:34px;padding:22px;box-shadow:0 18px 50px rgba(74,39,86,.16)}
+.phone h3{font-size:1.35rem}
+.phone .sub{color:var(--muted);font-size:.9rem;margin-bottom:14px}
+.weekrow{display:flex;align-items:center;gap:14px;background:var(--rose-soft);border-radius:18px;padding:16px;margin-bottom:14px}
+.weekrow .ring{width:84px;height:84px;margin:0;flex:none}
+.weekrow .ring div{width:64px;height:64px}
+.weekrow .ring b{font-size:1.4rem}
+.weekrow small{display:block;color:var(--muted)}
+.tri{display:flex;gap:6px;margin-bottom:14px}
+.tri span{flex:1;text-align:center;font-size:.75rem;padding:6px 0;border-radius:10px;background:var(--lav);color:var(--muted)}
+.tri span.on{background:var(--plum);color:var(--bg)}
+input[type=range]{width:100%;accent-color:var(--rose)}
+.lbl{font-size:.85rem;color:var(--muted);display:flex;justify-content:space-between}
+.tasks{padding:0;margin:14px 0}
+.tasks li{list-style:none;display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:.95rem}
+.tasks input{margin-top:5px;accent-color:var(--plum);width:18px;height:18px}
+.tasks label{cursor:pointer}
+.tasks input:checked+label{text-decoration:line-through;color:var(--muted)}
+.empty{color:var(--muted);font-size:.9rem;text-align:center;padding:10px}
+.tabbar{display:flex;justify-content:space-around;border-top:1px solid var(--line);margin-top:10px;padding-top:12px;font-size:.78rem;color:var(--muted)}
+.tabbar b{color:var(--plum)}
+.dash{display:grid;gap:40px;grid-template-columns:1fr 1fr;align-items:center}
+@media(max-width:860px){.dash{grid-template-columns:1fr}}
+.alert{background:var(--alert-bg);border:1.5px solid var(--alert);color:var(--alert);border-radius:18px;padding:22px}
+.alert h3{color:var(--alert)}
+.alert ul{margin:10px 0 10px 20px}
+.tag{display:inline-block;font-size:.75rem;background:var(--lav);color:var(--plum);padding:2px 10px;border-radius:999px;margin-bottom:8px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;color:var(--plum)}
+details p{color:var(--muted);margin-top:8px}
+.cta{text-align:center;background:var(--plum);color:var(--bg);border-radius:28px;padding:48px 24px}
+.cta h2{color:var(--bg)}
+.cta .btn{background:var(--bg);color:var(--plum);margin-top:14px}
+form.wl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+form.wl input{padding:13px 18px;border-radius:999px;border:0;min-width:260px;font:inherit;background:#fff;color:#2E1F33}
+.msg{margin-top:12px;min-height:1.4em;font-size:.95rem}
+footer{border-top:1px solid var(--line);padding:36px 0;color:var(--muted);font-size:.88rem}
+footer p{margin-bottom:8px;max-width:80ch}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+body{font-family:"Anek Latin","Anek Gujarati","Anek Devanagari",system-ui,sans-serif;background:radial-gradient(60rem 40rem at 90% -5%,var(--lav),transparent 70%),radial-gradient(50rem 35rem at -10% 25%,var(--rose-soft),transparent 70%),var(--bg)}
+h1,h2,h3,.logo,.ring b{font-family:"Fraunces","Anek Gujarati","Anek Devanagari",Georgia,serif}
+.card,.phone,details{box-shadow:0 10px 30px rgba(74,39,86,.08)}.card{transition:transform .2s}.card:hover{transform:translateY(-4px)}
+.card::before{content:"";display:block;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--rose),var(--plum));margin-bottom:14px}
+.btn{box-shadow:0 8px 20px rgba(74,39,86,.2)}.hero-card{box-shadow:0 24px 60px rgba(74,39,86,.18)}
+.beads{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:16px 0}.beads i{aspect-ratio:1;border-radius:50%;background:var(--line)}.beads i.d{background:var(--rose)}.beads i.n{background:var(--plum);outline:2px solid var(--rose);outline-offset:2px}
+.date{width:100%;font:inherit;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);margin:4px 0 12px}
+.call{background:var(--alert);color:var(--alert-bg)}
+</style>
+</head>
+<body>
+<div class="demo-bar">Design preview. All health content below is demonstration content and has not been clinically reviewed.</div>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#top">MAA<span> • મા</span></a>
+    <nav aria-label="Main">
+      <a href="#how" data-i="nav_how">How it works</a>
+      <a href="#care" data-i="nav_care">Care</a>
+      <a href="#app" data-i="nav_app">App preview</a>
+      <a href="#trust" data-i="nav_trust">Why trust us</a>
+      <a href="#faq" data-i="nav_faq">FAQs</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button data-l="en" aria-pressed="true">EN</button>
+      <button data-l="gu" aria-pressed="false">ગુજ</button>
+      <button data-l="hi" aria-pressed="false">हिं</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<div class="wrap hero">
+  <div>
+    <h1 data-i="h1">Personalised care for every stage of your women’s health journey.</h1>
+    <p class="lead" data-i="lead">Week-by-week pregnancy guidance, reminders for tests and vaccines, and postpartum support in the language you are most comfortable with.</p>
+    <div class="cta-row">
+      <a class="btn" href="#join" data-i="cta1">Join the early-access list</a>
+      <a class="btn alt" href="#app" data-i="cta2">Try the app preview</a>
+    </div>
+  </div>
+  <div class="hero-card" aria-label="Pregnancy week example">
+    <div class="ring" style="--p:45%"><div><span><b>18</b><br><small data-i="weeks">weeks</small></span></div></div>
+    <p data-i="heroNote">Second trimester. Example screen from the app.</p>
+  </div>
+</div>
+
+<section id="how"><div class="wrap">
+  <h2 data-i="how_h">How it works</h2>
+  <ol class="steps" style="padding:0;margin-top:24px">
+    <li><h3 data-i="s1h">Tell us where you are</h3><p data-i="s1p">Enter your due date or last period date. We ask only what is needed.</p></li>
+    <li><h3 data-i="s2h">Get your weekly plan</h3><p data-i="s2p">See what to expect, what to eat, and which tests or vaccines are due.</p></li>
+    <li><h3 data-i="s3h">Stay connected to your doctor</h3><p data-i="s3p">Keep appointments, follow-ups and questions in one place.</p></li>
+  </ol>
+</div></section>
+
+<section id="care" class="band"><div class="wrap">
+  <h2 data-i="care_h">Care from pregnancy to postpartum</h2>
+  <div class="grid3" style="margin-top:24px">
+    <div class="card"><h3 data-i="c1h">Pregnancy tracker</h3><p data-i="c1p">Week 1 to 40 guidance, milestones, nutrition and gentle exercise education.</p></div>
+    <div class="card"><h3 data-i="c2h">Reminders</h3><p data-i="c2p">Scans, blood tests, vaccinations and check-ups, set around your schedule.</p></div>
+    <div class="card"><h3 data-i="c3h">Postpartum recovery</h3><p data-i="c3p">Recovery, breastfeeding, newborn care and emotional wellbeing education.</p></div>
+  </div>
+</div></section>
+
+<section id="app"><div class="wrap dash">
+  <div>
+    <h2 data-i="app_h">Your dashboard, working preview</h2>
+    <p style="color:var(--muted);margin-bottom:12px" data-i="app_p">Move the slider to change the pregnancy week. Tick tasks as you complete them. This preview stores nothing.</p>
+    <span class="tag">Demonstration content</span>
+  </div>
+  <div class="phone" aria-label="Patient dashboard preview">
+    <h3 data-i="hello">Good morning</h3>
+    <p class="sub" data-i="dueSub">Your pregnancy at a glance</p>
+    <div class="weekrow">
+      <div class="ring" id="ring"><div><b id="wk">18</b></div></div>
+      <div><strong id="tri">Second trimester</strong><small id="days"></small></div>
+    </div>
+    <label class="sub" for="lmp" data-i="lmp">First day of your last period (not saved)</label><input class="date" type="date" id="lmp"><p class="sub" id="edd" role="status"></p>
+    <div class="beads" id="beads" aria-hidden="true"></div>
+    <div class="tri" id="tribar"><span>T1</span><span>T2</span><span>T3</span></div>
+    <div class="lbl"><span>Week 1</span><span>Week 40</span></div>
+    <input type="range" id="slider" min="1" max="40" value="18" aria-label="Pregnancy week">
+    <h3 style="margin-top:14px;font-size:1.05rem" data-i="due">Due around this week</h3>
+    <ul class="tasks" id="tasks"></ul>
+    
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="alert" role="alert">
+    <h3 data-i="al_h">When to seek urgent care</h3>
+    <p data-i="al_p">Go to the nearest hospital or call emergency services immediately if you have:</p>
+    <ul>
+      <li data-i="al1">Heavy vaginal bleeding</li>
+      <li data-i="al2">Severe or constant abdominal pain</li>
+      <li data-i="al3">Severe headache with blurred vision or swelling of face and hands</li>
+      <li data-i="al4">Reduced or absent baby movements</li>
+      <li data-i="al5">Fever, fits, or fluid leaking from the vagina</li>
+    </ul>
+    <p data-i="al_n">MAA is for education and reminders. It does not diagnose and is not an emergency service.</p>
+    <p style="margin-top:14px"><a class="btn call" href="tel:108" data-i="call">Call 108</a></p>
+  </div>
+</div></section>
+
+<section id="post"><div class="wrap" style="max-width:760px"><h2 data-i="pp_h">After delivery</h2><div class="card"><ul class="tasks" id="pp"></ul><p data-i="pp_n">Seek urgent care for heavy bleeding, fever, fits, breathlessness or thoughts of self-harm, or if the baby is not feeding, very sleepy or breathing fast.</p></div></div></section>
+
+<section id="trust"><div class="wrap">
+  <h2 data-i="tr_h">Why trust us</h2>
+  <div class="grid2" style="margin-top:24px">
+    <div class="card"><h3 data-i="t1h">Doctor-reviewed content</h3><p data-i="t1p">Our aim: a qualified obstetrician reviews each article. Nothing on this preview has been reviewed yet.</p></div>
+    <div class="card"><h3 data-i="t2h">Your data stays yours</h3><p data-i="t2p">The live service will collect only what is needed, ask for consent and control access to records.</p></div>
+    <div class="card"><h3 data-i="t3h">No false promises</h3><p data-i="t3p">We never promise pregnancy or treatment outcomes.</p></div>
+    <div class="card"><h3 data-i="t4h">Clear limits</h3><p data-i="t4p">Education and reminders are separate from medical advice, which comes only from registered clinicians.</p></div>
+  </div>
+</div></section>
+
+<section id="faq" class="band"><div class="wrap" style="max-width:760px">
+  <h2 data-i="faq_h">Frequently asked questions</h2>
+  <div style="margin-top:20px">
+    <details><summary data-i="q1">Is MAA a replacement for my doctor?</summary><p data-i="a1">No. It helps you understand your pregnancy and keep track of care. Always follow your own doctor’s advice.</p></details>
+    <details><summary data-i="q2">Is it free?</summary><p data-i="a2">Basic pregnancy tracking is planned to be free. Pricing for extra programmes is not final.</p></details>
+    <details><summary data-i="q3">Which languages are available?</summary><p data-i="a3">English, Gujarati and Hindi. More Indian languages will follow.</p></details>
+    <details><summary data-i="q4">Is this product live?</summary><p data-i="a4">Not yet. This page is a design preview and the content is for demonstration.</p></details>
+  </div>
+</div></section>
+
+<section id="join"><div class="wrap">
+  <div class="cta">
+    <h2 data-i="j_h">Be among the first to try MAA</h2>
+    <p data-i="j_p">Leave your email to hear when early access opens.</p>
+    <form class="wl" id="wl" novalidate>
+      <input type="email" id="em" placeholder="you@example.com" aria-label="Email address" required>
+      <button class="btn" style="background:var(--bg);color:var(--plum);margin:0" data-i="j_b">Notify me</button>
+    </form>
+    <p class="msg" id="msg" role="status"></p>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p><strong>MAA</strong> (working name)</p>
+  <p data-i="foot1">Information on this site is for education only and is not medical advice, diagnosis or treatment. In an emergency, go to the nearest hospital.</p>
+  <p data-i="foot2">Demonstration content, not yet clinically reviewed. Privacy policy, terms and consent notices will be added after legal review under applicable Indian law.</p>
+</div></footer>
+
+<script>
+const T={
+en:{},
+gu:{lmp:"છેલ્લા માસિકનો પહેલો દિવસ (સાચવાતો નથી)",pp_h:"પ્રસૂતિ પછી",call:"108 પર ફોન કરો",pp_n:"ભારે રક્તસ્રાવ, તાવ, આંચકી, શ્વાસ ચડવો કે પોતાને નુકસાન કરવાના વિચાર આવે, અથવા બાળક ધાવે નહીં, બહુ સુસ્ત હોય કે ઝડપથી શ્વાસ લે તો તરત સારવાર લો.",nav_how:"કેવી રીતે કામ કરે છે",nav_care:"સંભાળ",nav_app:"એપ પ્રીવ્યૂ",nav_trust:"વિશ્વાસ",nav_faq:"પ્રશ્નો",
+h1:"તમારી સ્ત્રી-આરોગ્ય યાત્રાના દરેક તબક્કા માટે અંગત સંભાળ.",
+lead:"અઠવાડિયા પ્રમાણે ગર્ભાવસ્થા માર્ગદર્શન, તપાસ અને રસીના રિમાઇન્ડર, અને પ્રસૂતિ પછીનો સહારો, તમારી ભાષામાં.",
+cta1:"અર્લી-એક્સેસ યાદીમાં જોડાઓ",cta2:"એપ પ્રીવ્યૂ જુઓ",weeks:"અઠવાડિયા",heroNote:"બીજો ત્રિમાસિક. એપની નમૂના સ્ક્રીન.",
+how_h:"કેવી રીતે કામ કરે છે",s1h:"તમે ક્યાં છો તે જણાવો",s1p:"ડિલિવરીની તારીખ અથવા છેલ્લા માસિકની તારીખ લખો. અમે ફક્ત જરૂરી માહિતી પૂછીએ છીએ.",
+s2h:"તમારી સાપ્તાહિક યોજના મેળવો",s2p:"શું અપેક્ષા રાખવી, શું ખાવું અને કઈ તપાસ કે રસી બાકી છે તે જુઓ.",
+s3h:"ડૉક્ટર સાથે જોડાયેલા રહો",s3p:"એપોઇન્ટમેન્ટ, ફોલો-અપ અને પ્રશ્નો એક જ જગ્યાએ.",
+care_h:"ગર્ભાવસ્થાથી પ્રસૂતિ પછી સુધીની સંભાળ",c1h:"ગર્ભાવસ્થા ટ્રેકર",c1p:"અઠવાડિયા 1 થી 40 સુધી માર્ગદર્શન, પોષણ અને હળવી કસરતની માહિતી.",
+c2h:"રિમાઇન્ડર",c2p:"સ્કેન, લોહીની તપાસ, રસી અને ચેક-અપ, તમારા સમય મુજબ.",c3h:"પ્રસૂતિ પછી રિકવરી",c3p:"રિકવરી, સ્તનપાન, નવજાત સંભાળ અને માનસિક સ્વાસ્થ્ય અંગે માહિતી.",
+app_h:"તમારું ડેશબોર્ડ, કાર્યરત પ્રીવ્યૂ",app_p:"અઠવાડિયું બદલવા સ્લાઇડર ખસેડો. પૂર્ણ કાર્યો પર ટિક કરો. આ પ્રીવ્યૂ કંઈ સાચવતું નથી.",
+hello:"સુપ્રભાત",dueSub:"તમારી ગર્ભાવસ્થા એક નજરે",due:"આ અઠવાડિયા આસપાસ બાકી",
+al_h:"ક્યારે તાત્કાલિક સારવાર લેવી",al_p:"નીચેનામાંથી કંઈ પણ હોય તો તરત નજીકની હૉસ્પિટલ જાઓ અથવા ઇમરજન્સી સેવાને ફોન કરો:",
+al1:"વધુ પ્રમાણમાં યોનિમાર્ગે રક્તસ્રાવ",al2:"તીવ્ર અથવા સતત પેટનો દુખાવો",al3:"તીવ્ર માથાનો દુખાવો સાથે ઝાંખું દેખાવું અથવા મોં-હાથ પર સોજો",al4:"બાળકની હલનચલન ઓછી થવી અથવા બંધ થવી",al5:"તાવ, આંચકી, અથવા યોનિમાર્ગેથી પ્રવાહી નીકળવું",
+al_n:"MAA ફક્ત શિક્ષણ અને રિમાઇન્ડર માટે છે. તે નિદાન કરતું નથી અને ઇમરજન્સી સેવા નથી.",
+tr_h:"અમારા પર વિશ્વાસ શા માટે",t1h:"ડૉક્ટરે ચકાસેલી માહિતી",t1p:"અમારું લક્ષ્ય: દરેક લેખ નિષ્ણાત ડૉક્ટર ચકાસે. આ પ્રીવ્યૂ હજી ચકાસાયેલ નથી.",
+t2h:"તમારો ડેટા તમારો",t2p:"ચાલુ સેવા ફક્ત જરૂરી માહિતી લેશે, સંમતિ માંગશે અને રેકોર્ડ સુરક્ષિત રાખશે.",
+t3h:"ખોટા વચનો નહીં",t3p:"અમે ગર્ભધારણ કે સારવારના પરિણામની ખાતરી આપતા નથી.",t4h:"સ્પષ્ટ મર્યાદા",t4p:"શિક્ષણ અને રિમાઇન્ડર તબીબી સલાહથી અલગ છે, જે ફક્ત નોંધાયેલા ડૉક્ટર આપે છે.",
+faq_h:"વારંવાર પૂછાતા પ્રશ્નો",q1:"શું MAA મારા ડૉક્ટરનું સ્થાન લે છે?",a1:"ના. તે તમને ગર્ભાવસ્થા સમજવામાં અને સંભાળનો હિસાબ રાખવામાં મદદ કરે છે. હંમેશા તમારા ડૉક્ટરની સલાહ અનુસરો.",
+q2:"શું તે મફત છે?",a2:"મૂળભૂત ગર્ભાવસ્થા ટ્રેકિંગ મફત રાખવાનું આયોજન છે. વધારાના પ્રોગ્રામની કિંમત હજી નક્કી નથી.",
+q3:"કઈ ભાષાઓ ઉપલબ્ધ છે?",a3:"અંગ્રેજી, ગુજરાતી અને હિન્દી. આગળ વધુ ભારતીય ભાષાઓ ઉમેરાશે.",q4:"શું આ પ્રોડક્ટ શરૂ થઈ ગઈ છે?",a4:"હજી નહીં. આ પેજ ડિઝાઇન પ્રીવ્યૂ છે અને માહિતી નમૂના રૂપે છે.",
+j_h:"MAA અજમાવનારા પ્રથમ લોકોમાં જોડાઓ",j_p:"અર્લી એક્સેસ શરૂ થાય ત્યારે જાણ કરવા તમારું ઇમેઇલ આપો.",j_b:"મને જાણ કરો",
+foot1:"આ સાઇટની માહિતી ફક્ત શિક્ષણ માટે છે; તે તબીબી સલાહ, નિદાન કે સારવાર નથી. ઇમરજન્સીમાં નજીકની હૉસ્પિટલ જાઓ.",
+foot2:"નમૂના સામગ્રી, હજી તબીબી રીતે ચકાસાયેલ નથી. કાનૂની સમીક્ષા પછી પ્રાઇવસી પૉલિસી, શરતો અને સંમતિ સૂચનાઓ ઉમેરાશે."},
+hi:{lmp:"आख़िरी माहवारी का पहला दिन (सहेजा नहीं जाता)",pp_h:"प्रसव के बाद",call:"108 पर कॉल करें",pp_n:"ज़्यादा रक्तस्राव, बुखार, दौरे, साँस फूलना या खुद को नुकसान पहुँचाने के विचार आएँ, या बच्चा दूध न पिए, बहुत सुस्त हो या तेज़ साँस ले तो तुरंत इलाज लें।",nav_how:"कैसे काम करता है",nav_care:"देखभाल",nav_app:"ऐप प्रीव्यू",nav_trust:"भरोसा",nav_faq:"सवाल",
+h1:"आपकी महिला-स्वास्थ्य यात्रा के हर चरण के लिए व्यक्तिगत देखभाल।",
+lead:"सप्ताह-दर-सप्ताह गर्भावस्था मार्गदर्शन, जाँच और टीकों के रिमाइंडर, और प्रसव के बाद सहारा, आपकी अपनी भाषा में।",
+cta1:"अर्ली-एक्सेस सूची में जुड़ें",cta2:"ऐप प्रीव्यू देखें",weeks:"सप्ताह",heroNote:"दूसरी तिमाही। ऐप की नमूना स्क्रीन।",
+how_h:"कैसे काम करता है",s1h:"बताइए आप कहाँ हैं",s1p:"प्रसव की तारीख या आख़िरी माहवारी की तारीख डालें। हम केवल ज़रूरी जानकारी पूछते हैं।",
+s2h:"अपनी साप्ताहिक योजना पाएँ",s2p:"क्या अपेक्षा करें, क्या खाएँ और कौन-सी जाँच या टीका बाकी है, देखें।",
+s3h:"डॉक्टर से जुड़े रहें",s3p:"अपॉइंटमेंट, फॉलो-अप और सवाल एक ही जगह।",
+care_h:"गर्भावस्था से प्रसव के बाद तक देखभाल",c1h:"गर्भावस्था ट्रैकर",c1p:"सप्ताह 1 से 40 तक मार्गदर्शन, पोषण और हल्के व्यायाम की जानकारी।",
+c2h:"रिमाइंडर",c2p:"स्कैन, खून की जाँच, टीके और चेक-अप, आपके समय के अनुसार।",c3h:"प्रसव के बाद रिकवरी",c3p:"रिकवरी, स्तनपान, नवजात देखभाल और मानसिक स्वास्थ्य की जानकारी।",
+app_h:"आपका डैशबोर्ड, चलता हुआ प्रीव्यू",app_p:"सप्ताह बदलने के लिए स्लाइडर हिलाएँ। पूरे किए काम पर टिक करें। यह प्रीव्यू कुछ सहेजता नहीं।",
+hello:"सुप्रभात",dueSub:"आपकी गर्भावस्था एक नज़र में",due:"इस सप्ताह के आसपास बाकी",
+al_h:"कब तुरंत इलाज लें",al_p:"नीचे में से कुछ भी हो तो तुरंत नज़दीकी अस्पताल जाएँ या आपातकालीन सेवा को कॉल करें:",
+al1:"योनि से ज़्यादा रक्तस्राव",al2:"तेज़ या लगातार पेट दर्द",al3:"तेज़ सिरदर्द के साथ धुंधला दिखना या चेहरे-हाथों में सूजन",al4:"बच्चे की हलचल कम होना या बंद होना",al5:"बुखार, दौरे, या योनि से पानी बहना",
+al_n:"MAA केवल शिक्षा और रिमाइंडर के लिए है। यह निदान नहीं करता और आपातकालीन सेवा नहीं है।",
+tr_h:"हम पर भरोसा क्यों",t1h:"डॉक्टर द्वारा जाँची गई सामग्री",t1p:"हमारा लक्ष्य: हर लेख प्रसूति विशेषज्ञ जाँचे। यह प्रीव्यू अभी जाँचा नहीं गया है।",
+t2h:"आपका डेटा आपका",t2p:"चालू सेवा केवल ज़रूरी जानकारी लेगी, सहमति माँगेगी और रिकॉर्ड सुरक्षित रखेगी।",
+t3h:"कोई झूठे वादे नहीं",t3p:"हम गर्भधारण या इलाज के नतीजे की गारंटी नहीं देते।",t4h:"साफ़ सीमाएँ",t4p:"शिक्षा और रिमाइंडर चिकित्सा सलाह से अलग हैं, जो केवल पंजीकृत डॉक्टर देते हैं।",
+faq_h:"अक्सर पूछे जाने वाले सवाल",q1:"क्या MAA मेरे डॉक्टर की जगह लेता है?",a1:"नहीं। यह गर्भावस्था को समझने और देखभाल का हिसाब रखने में मदद करता है। हमेशा अपने डॉक्टर की सलाह मानें।",
+q2:"क्या यह मुफ़्त है?",a2:"बुनियादी गर्भावस्था ट्रैकिंग मुफ़्त रखने की योजना है। अतिरिक्त कार्यक्रमों की कीमत अभी तय नहीं।",
+q3:"कौन-सी भाषाएँ उपलब्ध हैं?",a3:"अंग्रेज़ी, गुजराती और हिंदी। आगे और भारतीय भाषाएँ जुड़ेंगी।",q4:"क्या यह प्रोडक्ट लाइव है?",a4:"अभी नहीं। यह पेज डिज़ाइन प्रीव्यू है और सामग्री नमूना है।",
+j_h:"MAA आज़माने वाले पहले लोगों में शामिल हों",j_p:"अर्ली एक्सेस शुरू होने पर बताने के लिए अपना ईमेल दें।",j_b:"मुझे सूचित करें",
+foot1:"इस साइट की जानकारी केवल शिक्षा के लिए है; यह चिकित्सा सलाह, निदान या इलाज नहीं है। आपात स्थिति में नज़दीकी अस्पताल जाएँ।",
+foot2:"नमूना सामग्री, अभी चिकित्सकीय रूप से जाँची नहीं गई। कानूनी समीक्षा के बाद प्राइवेसी पॉलिसी, शर्तें और सहमति नोटिस जोड़े जाएँगे।"}
+};
+let lang='en';
+const nodes=[...document.querySelectorAll('[data-i]')];
+nodes.forEach(n=>n.dataset.en=n.textContent);
+function setLang(l){
+  lang=l;document.documentElement.lang=l;
+  nodes.forEach(n=>{n.textContent=(l!=='en'&&T[l][n.dataset.i])||n.dataset.en});
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+  render();
+}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+
+/* demonstration schedule (not clinical advice) */
+const SCHED=[
+[4,12,"Folic acid, as advised","સલાહ મુજબ ફોલિક એસિડ","सलाह अनुसार फ़ोलिक एसिड"],
+[6,10,"First visit: blood tests, sugar, dating scan","પહેલી મુલાકાત: લોહી, સુગર, ડેટિંગ સોનોગ્રાફી","पहली विज़िट: खून, शुगर, डेटिंग स्कैन"],
+[11,13,"NT scan and first-trimester screening","NT સોનોગ્રાફી અને સ્ક્રીનિંગ","NT स्कैन और स्क्रीनिंग"],
+[14,40,"Iron and calcium, as prescribed","ડૉક્ટરે લખેલ આયર્ન અને કેલ્શિયમ","डॉक्टर के लिखे आयरन और कैल्शियम"],
+[16,36,"Td vaccine, as your doctor schedules","ડૉક્ટર કહે તે મુજબ Td રસી","डॉक्टर के अनुसार Td टीका"],
+[18,22,"Anomaly scan","એનોમલી સોનોગ્રાફી","एनॉमली स्कैन"],
+[24,28,"Sugar test for gestational diabetes","ગર્ભાવસ્થાના ડાયાબિટીસનો ટેસ્ટ","गर्भावधि मधुमेह की जाँच"],
+[27,36,"Tdap vaccine: ask your doctor","Tdap રસી: ડૉક્ટરને પૂછો","Tdap टीका: डॉक्टर से पूछें"],
+[28,32,"Growth check; anti-D if Rh negative","વિકાસ તપાસ; Rh નેગેટિવ હો તો anti-D","विकास जाँच; Rh नेगेटिव हो तो anti-D"],
+[36,40,"Birth plan: hospital, transport, blood donor","પ્રસૂતિ તૈયારી: હૉસ્પિટલ, વાહન, રક્તદાતા","प्रसव तैयारी: अस्पताल, वाहन, रक्तदाता"]];
+const PP=[["Check-up around day 3","ત્રીજા દિવસ આસપાસ તપાસ","तीसरे दिन के आसपास जाँच"],["Check-up around day 7","સાતમા દિવસ આસપાસ તપાસ","सातवें दिन के आसपास जाँच"],["Check-up at 6 weeks","6 અઠવાડિયે તપાસ","6 सप्ताह पर जाँच"],["Talk about breastfeeding","ધાવણ વિશે ચર્ચા","स्तनपान पर बातचीत"],["Talk about mood and sleep","મન અને ઊંઘ વિશે ચર્ચા","मन और नींद पर बातचीत"]];
+const done={};
+const slider=document.getElementById('slider');
+function render(){
+  const w=+slider.value, tri=w<=13?0:w<=27?1:2;
+  document.getElementById('wk').textContent=w;
+  document.getElementById('ring').style.setProperty('--p',(w/40*100)+'%');
+  const names=['First trimester','Second trimester','Third trimester'];
+  const gu=['પ્રથમ ત્રિમાસિક','બીજો ત્રિમાસિક','ત્રીજો ત્રિમાસિક'], hi=['पहली तिमाही','दूसरी तिमाही','तीसरी तिमाही'];
+  document.getElementById('tri').textContent=lang==='gu'?gu[tri]:lang==='hi'?hi[tri]:names[tri];
+  const left=40-w, d=document.getElementById('days');
+  d.textContent=lang==='gu'?`લગભગ ${left} અઠવાડિયા બાકી`:lang==='hi'?`लगभग ${left} सप्ताह बाकी`:`About ${left} weeks to go`;
+  [...document.getElementById('tribar').children].forEach((s,i)=>s.classList.toggle('on',i===tri));
+  const ul=document.getElementById('tasks');ul.innerHTML='';
+  document.getElementById('beads').innerHTML=Array.from({length:40},(_,i)=>`<i class="${i+1<w?'d':i+1==w?'n':''}"></i>`).join('');
+  const L={en:0,gu:1,hi:2}[lang];
+  SCHED.forEach((x,i)=>{if(w>=x[0]&&w<=x[1])ul.appendChild(item('t'+i,x[2+L]))});
+  if(!ul.children.length){const li=document.createElement('li');li.className='empty';li.textContent=['Keep your regular visit.','નિયમિત તપાસ ચાલુ રાખો.','नियमित जाँच जारी रखें।'][L];ul.appendChild(li)}
+  const p=document.getElementById('pp');p.innerHTML='';PP.forEach((x,i)=>p.appendChild(item('p'+i,x[L])));
+  showDue();
+}
+function item(id,text){
+  const li=document.createElement('li'),cb=document.createElement('input'),lb=document.createElement('label');
+  cb.type='checkbox';cb.id=id;cb.checked=!!done[id];cb.onchange=()=>done[id]=cb.checked;
+  lb.htmlFor=id;lb.textContent=text;li.append(cb,lb);return li;
+}
+const lmp=document.getElementById('lmp');
+function showDue(){
+  const o=document.getElementById('edd');o.textContent='';if(!lmp.value)return;
+  const t=new Date(lmp.value).getTime(),d=(Date.now()-t)/864e5,L={en:0,gu:1,hi:2}[lang];
+  if(d<0||d>294){o.textContent=['Choose a date within the last 42 weeks.','છેલ્લા 42 અઠવાડિયાની તારીખ પસંદ કરો.','पिछले 42 सप्ताह की तारीख चुनें।'][L];return}
+  o.textContent=['Estimated due date: ','અંદાજિત પ્રસૂતિ તારીખ: ','अनुमानित प्रसव तारीख: '][L]+new Date(t+280*864e5).toLocaleDateString(['en-IN','gu-IN','hi-IN'][L],{day:'numeric',month:'long',year:'numeric'});
+}
+lmp.addEventListener('change',()=>{const d=(Date.now()-new Date(lmp.value))/864e5;if(d>=0&&d<=294)slider.value=Math.min(40,Math.max(1,Math.floor(d/7)));render()});
+slider.addEventListener('input',render);
+render();
+
+/* waitlist: validates only; no data is sent or stored in this preview */
+document.getElementById('wl').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=document.getElementById('em').value.trim(), m=document.getElementById('msg');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){m.textContent='Enter a valid email address, for example name@example.com.';return;}
+  m.textContent='Thank you. This is a design preview, so your email was not saved. A real sign-up will be connected to the database in the next stage.';
+});
+</script>
+</body>
+</html>
