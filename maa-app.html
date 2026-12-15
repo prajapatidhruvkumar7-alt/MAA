@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAA — Care begins with her</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.4/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<style>section{scroll-margin-top:80px}@media print{body *{visibility:hidden}#report,#report *{visibility:visible}#report{position:absolute;left:0;top:0;width:100%}}</style>
+</head>
+<body class="bg-[#FFFDFB] text-[#241B35]">
+<div id="root"><p style="padding:24px">Loading MAA… (needs internet)</p></div>
+<script type="text/babel">
+const {useState,useEffect,useRef}=React;
+const TRANSLATE_URL='', SIGNUP_URL=''; // your server endpoints
+const LANGS={en:['English','English','en-IN'],hi:['हिन्दी','Hindi','hi-IN'],'hi-Latn':['Hinglish','Hinglish (Hindi in Latin script)','en-IN'],gu:['ગુજરાતી','Gujarati','gu-IN'],mr:['मराठी','Marathi','mr-IN'],ta:['தமிழ்','Tamil','ta-IN'],te:['తెలుగు','Telugu','te-IN'],kn:['ಕನ್ನಡ','Kannada','kn-IN'],ml:['മലയാളം','Malayalam','ml-IN'],bn:['বাংলা','Bengali','bn-IN']};
+const URGENT='Severe pain, heavy bleeding, fainting, or bleeding in pregnancy: go to hospital or call 112.';
+const core=['Care begins with her.','Calculators','Your stage','Privacy','Join waitlist','Period','Ovulation','Due date','Pregnancy','Fertility',URGENT];
+const DICT={
+hi:Object.fromEntries(['देखभाल उससे शुरू होती है।','कैलकुलेटर','आपका पड़ाव','गोपनीयता','सूची में जुड़ें','माहवारी','ओव्यूलेशन','प्रसव तारीख','गर्भावस्था','गर्भधारण','तेज़ दर्द, भारी रक्तस्राव, बेहोशी या गर्भावस्था में खून आए तो अस्पताल जाएँ या 112 पर फ़ोन करें।'].map((v,i)=>[core[i],v])),
+gu:Object.fromEntries(['સંભાળ તેનાથી શરૂ થાય છે.','ગણતરી','તમારો તબક્કો','ગોપનીયતા','યાદીમાં જોડાઓ','માસિક','ઓવ્યુલેશન','પ્રસૂતિ તારીખ','ગર્ભાવસ્થા','ગર્ભધારણ','સખત દુખાવો, વધુ રક્તસ્ત્રાવ, બેભાન થવું કે ગર્ભાવસ્થામાં લોહી પડે તો હોસ્પિટલ જાઓ અથવા 112 પર ફોન કરો.'].map((v,i)=>[core[i],v]))};
+
+const mem={},failed=new Set(),pending=new Set();
+const key=(l,s)=>`maa3:${l}:${[...s].reduce((h,c)=>(h*33^c.charCodeAt(0))>>>0,5381)}`;
+const load=k=>{if(mem[k])return mem[k];try{return localStorage.getItem(k)}catch{return null}};
+const store=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,v)}catch{}};
+async function ai(language,strings){
+const keep=[],masked=strings.map(s=>s.replace(/\{\d\}|\b(MAA|PCOS|PCOD|LMP|EDD|DPDP|OB-GYN|NT)\b|\d+/g,m=>`[[${keep.push(m)-1}]]`));
+let out;
+if(TRANSLATE_URL){out=await(await fetch(TRANSLATE_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language,strings:masked})})).json()}
+else{const j=await(await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:`Translate into simple ${language} for a women's health website. Keep [[n]] tokens unchanged. Reply with only a JSON array of the same length.\n${JSON.stringify(masked)}`}]})})).json();
+out=JSON.parse(j.content.map(c=>c.text||'').join('').replace(/```json|```/g,''))}
+const tk=s=>(s.match(/\[\[\d+\]\]/g)||[]).sort().join();
+if(!Array.isArray(out)||out.length!==strings.length||out.some((s,i)=>typeof s!=='string'||tk(s)!==tk(masked[i])))throw new Error('bad reply');
+return out.map(s=>s.replace(/\[\[(\d+)\]\]/g,(m,i)=>keep[i]))}
+
+const Icon=({n})=>{const r=useRef();useEffect(()=>{r.current.innerHTML=`<i data-lucide="${n}"></i>`;lucide.createIcons()},[n]);return <span ref={r} aria-hidden="true" className="inline-flex"/>};
+const MODES=[['Cycle','Day 12 of your cycle','Next period in about 17 days.'],['PCOS','Your cycle is still open','Record gaps and symptoms for your doctor.'],['Fertility','Estimated fertile window','Calendar estimates can be wrong.'],['Pregnancy','Week 19','Keep your scan and check-up dates.']];
+const FRUIT=[[4,'poppy seed'],[8,'rajma bean'],[12,'lime'],[16,'avocado'],[19,'Alphonso mango'],[24,'ear of corn'],[28,'brinjal'],[32,'coconut'],[36,'papaya']];
+const SCANS=[['Dating scan',6,9],['NT scan',11,13],['Anomaly scan',18,20],['Diabetes test',24,28],['Growth scan, if advised',28,32]];
+const CARDS=[['activity','PCOS and irregular cycles','Track gaps, acne, hair changes and reports. A doctor makes the diagnosis.'],['stethoscope','When to see a doctor','Cycles often under 21 or over 35 days, no period for 3 months, or bleeding over 7 days.'],['salad','Food insight','Include dal, curd, paneer or eggs for protein at meals.'],['users','Partner Mode (planned)','You choose what your partner can see.'],['file-text','Doctor PDF (planned)','A summary you check before sharing.'],['sun','Perimenopause','Report very heavy bleeding, or any bleeding after 12 months without periods.']];
+const POSTS=[['#PCOSIndia','How did you explain PCOS to your family?'],['#FirstTrimester','How do you manage nausea at work?']];
+const add=(a,x)=>new Date(a.getTime()+x*864e5);
+const today=new Date().toLocaleDateString('en-CA');
+
+const LS=(k,d)=>{try{const v=localStorage.getItem('maa4:'+k);return v?JSON.parse(v):d}catch{return d}};
+const SV=(k,v)=>{try{localStorage.setItem('maa4:'+k,JSON.stringify(v))}catch{}};
+const D=s=>new Date(s+'T00:00:00Z'),S=d=>d.toISOString().slice(0,10),dd=(a,b)=>Math.round((D(a)-D(b))/864e5),ad=(s,n)=>S(add(D(s),n));
+const seed=()=>[-64,-36,-8].flatMap(o=>[0,1,2,3,4].map(i=>ad(today,o+i)));
+function useP(k,d){const [v,s]=useState(()=>LS(k,d));return [v,x=>{s(x);SV(k,x)}]}
+const TOPICS=['Periods','PCOS','Fertility','Pregnancy'];
+const MODE_MSG=['Log your flow and symptoms daily to see your pattern.','Cycles can be irregular in PCOS. Record gaps and symptoms for your doctor.','Calendar estimates can be wrong and are not contraception.','Keep your scan and check-up dates. Your doctor decides tests and timing.'];
+const FIELDS=[['Flow',['None','Light','Medium','Heavy']],['Cramps',['None','Mild','Moderate','Severe']],['Bloating',['None','Mild','Heavy']],['Mood',['Happy','Calm','Anxious','Irritable','Low']],['Energy',['Low','Okay','High']]];
+const NOTES=[['Acne','Excess hair growth','Hair thinning','Missed period'],['Acne','Excess hair growth','Hair thinning','Missed period'],['Clear stretchy discharge','Positive ovulation test','Spotting','Intercourse'],['Nausea','Back pain','Swelling','Baby movement']];
+const INS=[
+['Periods','Understanding your cycle','A cycle is counted from the first day of one period to the first day of the next. 21 to 35 days is usually considered regular.','Iron-rich foods like palak, rajma, ragi and jaggery with til help replace iron lost in periods. Add lemon or amla for better absorption.','Periods lasting over 7 days, soaking a pad every 1 to 2 hours, or no period for 3 months.'],
+['Periods','Period cramps','Mild cramps are common. Warmth and gentle movement can help.','Try ajwain or saunf water, warm khichdi, bananas, a hot water bag and a short walk or light yoga.','Pain that stops daily activities, new severe pain, or pain that does not improve with usual care.'],
+['PCOS','PCOS basics','PCOS can bring irregular periods, acne, extra facial or body hair and weight changes. Only a doctor can diagnose it, usually with an ultrasound and blood tests.','Choose jowar, bajra and ragi, plenty of dal and vegetables, and cut down sugary chai and fried snacks. Walk 30 minutes on most days.','Cycles longer than 35 days, fewer than 9 periods in a year, or trouble conceiving after 6 to 12 months.'],
+['PCOS','Insulin and PCOS','Many women with PCOS have insulin resistance, so blood sugar tests are useful.','Pair carbohydrates with protein such as curd, paneer, eggs or sprouts. Methi soaked overnight helps some women.','Dark velvety skin patches, constant thirst or tiredness, or diabetes in the family.'],
+['Fertility','Your fertile window','Ovulation usually happens about 14 days before the next period. The 5 days before it, and the day itself, are most fertile.','Eat folate-rich foods like palak, moong dal and oranges. Sleep 7 to 8 hours and manage stress.','Not pregnant after 12 months of trying, or after 6 months if you are over 35.'],
+['Fertility','Before you conceive','Check thyroid, haemoglobin and blood sugar, and ask your doctor about folic acid before trying.','Eat dal, curd, eggs, nuts and seasonal fruit. Avoid tobacco and alcohol.','Very painful periods, thyroid or PCOS issues, or two or more pregnancy losses.'],
+['Pregnancy','Eating well in pregnancy','Your body needs extra iron, calcium, protein and folate.','Include dal, eggs, paneer, curd, green leafy vegetables, ragi and nuts. Take iron and calcium tablets as your doctor advises.','Constant vomiting, swelling of face or hands, severe headache or blurred vision.'],
+['Pregnancy','Baby movements and check-ups','Most women feel regular movements from about week 18 to 24. Keep your scan and visit dates.','Drink plenty of water, eat small frequent meals and walk gently if your doctor agrees.','Less baby movement, bleeding, leaking fluid or fever. Go to hospital or call 112.']];
+const POSTS2=[[1,'PCOS','How did you explain PCOS to your family? Mine thinks it is only a weight problem.',24,'Maa-4KQ2'],[2,'Pregnancy','How do you manage morning nausea at work? Ginger and saunf help me a little.',17,'Maa-9TXA'],[3,'Periods','Does anyone else get terrible cramps on the first two days? What helps apart from tablets?',31,'Maa-B7LM'],[4,'Fertility','We have been trying for 8 months. How did you decide when to see a doctor?',12,'Maa-2WPD'],[5,'PCOS','Less sugar in chai and daily walks made my cycles more regular over 6 months.',40,'Maa-QH5N'],[6,'Pregnancy','My anomaly scan is tomorrow and I am nervous. Any tips?',9,'Maa-6ZCE']].map(([id,topic,text,votes,by])=>({id,topic,text,votes,by}));
+
+function MaaApp({t,lang,picker,Icon,bump}){
+const [v,setV]=useState(0),[mode,setMode]=useP('mode',0),[days,setDays]=useP('days',seed()),[logs,setLogs]=useP('logs',{}),[lmp,setLmp]=useP('lmp',ad(today,-133)),[notify,setNotify]=useP('notify',true),[posts,setPosts]=useP('posts',POSTS2),[voted,setVoted]=useP('voted',[]);
+const [id]=useState(()=>{let x=LS('id','');if(!x){x='Maa-'+Math.random().toString(36).slice(2,6).toUpperCase();SV('id',x)}return x});
+const [pf,setPf]=useState('All'),[inf,setInf]=useState('All'),[draft,setDraft]=useState(''),[pt,setPt]=useState('Periods'),[month,setMonth]=useState(today.slice(0,7)),[sel,setSel]=useState(today),[rep,setRep]=useState(false),[cp,setCp]=useState(false);
+useEffect(()=>{bump()},[v,mode,pf,inf,rep,month,sel,posts.length,days.length]);
+const fmt=(s,o)=>D(s).toLocaleDateString(LANGS[lang][2],{timeZone:'UTC',...(o||{day:'numeric',month:'short',year:'numeric'})});
+const ch=on=>'rounded-full border px-3 py-1 text-sm '+(on?'bg-[#FF5A6E] text-white border-[#FF5A6E]':'bg-white border-rose-200');
+const box='rounded-3xl border border-rose-100 bg-white p-4 mb-3';
+
+const ds=[...days].sort(),set=new Set(ds),st=ds.filter(d=>!set.has(ad(d,-1)));
+const gaps=st.slice(1).map((s,i)=>dd(s,st[i])).filter(g=>g>=15&&g<=90);
+const avg=gaps.length?Math.round(gaps.reduce((a,b)=>a+b)/gaps.length):28;
+const runs=st.map(s=>{let n=0;while(set.has(ad(s,n)))n++;return n});
+const plen=runs.length?Math.round(runs.reduce((a,b)=>a+b)/runs.length):5;
+const last=st[st.length-1],next=last?ad(last,avg):null;
+const pred=new Set(),fert=new Set();
+if(last)for(let k=0;k<=6;k++){const c=ad(last,k*avg);if(k>0)for(let i=0;i<plen;i++)pred.add(ad(c,i));const ov=ad(c,avg-14);for(let i=-5;i<=0;i++)fert.add(ad(ov,i))}
+const pd=dd(today,lmp),wk=Math.floor(pd/7),cd=last?dd(today,last)+1:0,dn=next?dd(next,today):0,preg=mode===3;
+const pct=preg?Math.min(1,Math.max(0,pd/280)):cd?Math.min(1,cd/avg):0,C=2*Math.PI*70;
+const big=preg?t('Week {0}',wk):cd?t('Day {0}',cd):'–';
+const small=preg?t('Due {0}',fmt(ad(lmp,280))):!cd?t('Log your first period'):dn>0?t('Next period in {0} days',dn):dn===0?t('Period expected today'):t('Period late by {0} days',-dn);
+const L=logs[today]||{};
+const setL=(k,x)=>{setLogs({...logs,[today]:{...L,[k]:x}});if(k==='Flow')setDays(x&&x!=='None'?[...new Set([...days,today])]:days.filter(d=>d!==today))};
+const ns=L.notes||[];
+
+const [y,m]=month.split('-').map(Number),off=D(month+'-01').getUTCDay(),nd=new Date(Date.UTC(y,m,0)).getUTCDate();
+const shift=n=>setMonth(S(new Date(Date.UTC(y,m-1+n,1))).slice(0,7));
+const cells=[...Array(off).fill(null),...Array.from({length:nd},(_,i)=>month+'-'+String(i+1).padStart(2,'0'))];
+
+const cnt={};for(let i=0;i<30;i++){const l=logs[ad(today,-i)];if(!l)continue;for(const [k] of FIELDS){const x=l[k];if(x&&x!=='None')cnt[k+'|'+x]=(cnt[k+'|'+x]||0)+1}(l.notes||[]).forEach(n=>cnt['notes|'+n]=(cnt['notes|'+n]||0)+1)}
+const sym=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,n])=>{const [f,x]=k.split('|');return f==='notes'?t('{0} ({1} days)',t(x),n):t('{0}: {1} ({2} days)',t(f),t(x),n)});
+const ov0=last?ad(last,avg-14):null,ov=ov0&&ov0<today?ad(ov0,avg):ov0;
+const rows=[[t('Life stage'),t(TOPICS[mode])],[t('Average cycle length'),t('{0} days',avg)+(gaps.length?' · '+t('based on {0} cycles',gaps.length):'')],[t('Cycle range'),gaps.length?t('{0} to {1} days',Math.min(...gaps),Math.max(...gaps)):'–'],[t('Average period length'),t('{0} days',plen)],[t('Last period started'),last?fmt(last):'–'],[t('Next period expected'),next?fmt(next):'–'],[t('Estimated fertile window'),ov?fmt(ad(ov,-5))+' – '+fmt(ov):'–'],...(preg?[[t('Pregnancy'),t('Week {0}, day {1}',wk,pd%7)],[t('Due date'),fmt(ad(lmp,280))]]:[])];
+const symL=sym.length?sym:[t('No symptoms logged in the last 30 days')];
+const title=t('OB-GYN Summary'),sub=t('Patient ID')+': '+id+' · '+fmt(today),foot=t('Self-tracked data and estimates. Not a diagnosis.');
+const copy=()=>{const x=[title,sub,'',...rows.map(r=>r[0]+': '+r[1]),'',t('Recent symptoms (30 days)'),...symL.map(s=>'- '+s),'',foot].join('\n');(navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(()=>setCp(true)).catch(()=>{const a=document.createElement('textarea');a.value=x;document.body.appendChild(a);a.select();try{document.execCommand('copy');setCp(true)}catch{}a.remove()})};
+const vote=p=>{const on=voted.includes(p.id);setVoted(on?voted.filter(x=>x!==p.id):[...voted,p.id]);setPosts(posts.map(q=>q.id===p.id?{...q,votes:q.votes+(on?-1:1)}:q))};
+const send=e=>{e.preventDefault();if(!draft.trim())return;setPosts([{id:Date.now(),topic:pt,text:draft.trim(),votes:0,by:id},...posts]);setDraft('')};
+const NAV=[['circle-dot','Today'],['calendar','Calendar'],['lightbulb','Insights'],['message-circle','Secret Chats'],['user','Profile']];
+const wd=[...Array(7)].map((_,i)=>fmt(ad('2023-01-01',i),{weekday:'narrow'}));
+
+return <div className="max-w-md mx-auto px-4 pt-4 pb-28">
+{v===0&&<div>
+<div className="flex flex-wrap justify-center gap-1 mb-3">{TOPICS.map((x,i)=><button key={x} aria-pressed={mode===i} className={ch(mode===i)} onClick={()=>setMode(i)}>{t(x)}</button>)}</div>
+<div className={box+' text-center'}><div className="relative mx-auto w-52 h-52"><svg viewBox="0 0 180 180" className="w-full h-full -rotate-90"><circle cx="90" cy="90" r="70" fill="none" stroke="#FFE4E8" strokeWidth="14"/><circle cx="90" cy="90" r="70" fill="none" stroke={preg?'#7C3AED':'#14B8A6'} strokeWidth="14" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C*(1-pct)}/></svg><div className="absolute inset-0 grid place-content-center px-6"><b className="text-3xl">{big}</b><span className="text-sm">{small}</span></div></div>
+<p className="mt-2 text-sm">{t(MODE_MSG[mode])}</p>{mode===2&&fert.has(today)&&<p className="mt-1 font-semibold text-teal-700">{t('You may be in your estimated fertile window')}</p>}</div>
+<div className={box}><h2 className="font-extrabold mb-2">{t('Daily log')}</h2>
+{FIELDS.map(([f,o])=><div key={f} className="mb-2"><p className="text-sm font-semibold">{t(f)}</p><div className="flex flex-wrap gap-1">{o.map(x=><button key={x} aria-pressed={L[f]===x} className={ch(L[f]===x)} onClick={()=>setL(f,L[f]===x?null:x)}>{t(x)}</button>)}</div></div>)}
+<p className="text-sm font-semibold">{t(mode===2?'Fertility notes':mode===3?'Pregnancy notes':'PCOS and cycle notes')}</p><div className="flex flex-wrap gap-1">{NOTES[mode].map(x=><button key={x} aria-pressed={ns.includes(x)} className={ch(ns.includes(x))} onClick={()=>setL('notes',ns.includes(x)?ns.filter(a=>a!==x):[...ns,x])}>{t(x)}</button>)}</div>
+<p className="text-xs mt-2">{t('Saved on this phone only.')}</p></div></div>}
+
+{v===1&&<div className={box}><div className="flex items-center justify-between mb-2"><button aria-label={t('Previous month')} onClick={()=>shift(-1)} className="p-2"><Icon n="chevron-left"/></button><b>{fmt(month+'-01',{month:'long',year:'numeric'})}</b><button aria-label={t('Next month')} onClick={()=>shift(1)} className="p-2"><Icon n="chevron-right"/></button></div>
+<div className="grid grid-cols-7 gap-1 text-center text-xs mb-1">{wd.map((x,i)=><span key={i}>{x}</span>)}</div>
+<div className="grid grid-cols-7 gap-1 text-center">{cells.map((s,i)=>s?<button key={s} onClick={()=>setSel(s)} aria-label={fmt(s)} className={'aspect-square rounded-full text-sm '+(set.has(s)?'bg-[#FF5A6E] text-white':pred.has(s)?'border-2 border-dashed border-[#FF5A6E]':fert.has(s)?'bg-teal-100':'')+(s===today?' ring-2 ring-[#7C3AED]':'')+(s===sel?' font-extrabold underline':'')}>{+s.slice(8)}</button>:<span key={'e'+i}/>)}</div>
+<div className="flex flex-wrap gap-3 text-xs my-3"><span><i className="inline-block w-3 h-3 rounded-full bg-[#FF5A6E]"/> {t('Logged period')}</span><span><i className="inline-block w-3 h-3 rounded-full border-2 border-dashed border-[#FF5A6E]"/> {t('Predicted period')}</span><span><i className="inline-block w-3 h-3 rounded-full bg-teal-100"/> {t('Fertile window')}</span></div>
+<div className="border-t pt-3"><p className="font-semibold mb-2">{fmt(sel,{weekday:'long',day:'numeric',month:'long'})}</p>{sel<=today?<button className={ch(set.has(sel))} onClick={()=>setDays(set.has(sel)?days.filter(x=>x!==sel):[...days,sel])}>{t(set.has(sel)?'Remove period day':'Mark as period day')}</button>:<p className="text-sm">{t('You can log only today and past dates.')}</p>}</div></div>}
+
+{v===2&&<div><div className="flex flex-wrap gap-1 mb-3">{['All',...TOPICS].map(x=><button key={x} aria-pressed={inf===x} className={ch(inf===x)} onClick={()=>setInf(x)}>{t(x)}</button>)}</div>
+{INS.filter(c=>inf==='All'||c[0]===inf).map(([c,h,b,f,s])=><article key={h} className={box}><small className="text-[#7C3AED] font-bold">{t(c)}</small><h3 className="font-extrabold">{t(h)}</h3><p className="my-1">{t(b)}</p><p className="rounded-2xl bg-teal-50 p-3 text-sm my-2"><b>{t('Indian food and lifestyle')}: </b>{t(f)}</p><p className="rounded-2xl border-2 border-red-300 p-3 text-sm"><b>{t('See an OB-GYN if')}: </b>{t(s)}</p></article>)}
+<p className="text-xs">{t('Educational only. Not a diagnosis.')}</p></div>}
+
+{v===3&&<div><form onSubmit={send} className={box}><textarea value={draft} onChange={e=>setDraft(e.target.value)} maxLength={400} rows={3} placeholder={t('Share anonymously. Do not include your name or phone number.')} className="w-full border rounded-xl p-2"/><div className="flex gap-2 mt-2"><select aria-label={t('Topic')} value={pt} onChange={e=>setPt(e.target.value)} className="border rounded-full px-3">{TOPICS.map(x=><option key={x} value={x}>{t(x)}</option>)}</select><button className={ch(true)}>{t('Post anonymously')}</button></div></form>
+<div className="flex flex-wrap gap-1 mb-3">{['All',...TOPICS].map(x=><button key={x} aria-pressed={pf===x} className={ch(pf===x)} onClick={()=>setPf(x)}>{t(x)}</button>)}</div>
+{posts.filter(p=>pf==='All'||p.topic===pf).map(p=><div key={p.id} className={box}><small>#{t(p.topic)} · {p.by===id?t('You'):p.by}</small><p className="my-1">{t(p.text)}</p><button aria-pressed={voted.includes(p.id)} onClick={()=>vote(p)} className={ch(voted.includes(p.id))}>▲ {p.votes}<span className="sr-only"> {t('Upvote')}</span></button></div>)}
+{lang!=='en'&&<p className="text-xs">{t('Posts are translated by AI and may have mistakes.')}</p>}</div>}
+
+{v===4&&<div><div className={box}><p className="text-sm">{t('Your anonymous ID')}</p><b className="text-2xl">{id}</b><p className="text-xs">{t('No name or phone number is shown to others.')}</p></div>
+<div className={box}><label className="flex justify-between items-center"><span><b>{t('Discreet notifications')}</b><br/><small>{t('Reminders show only a neutral message.')}</small></span><input type="checkbox" checked={notify} onChange={e=>setNotify(e.target.checked)} className="w-6 h-6"/></label><p className="mt-2 rounded-2xl bg-[#241B35] text-white p-3 text-sm">MAA: {t(notify?'You have a reminder':'Your period is expected tomorrow')}</p></div>
+<div className={box}><p className="font-semibold mb-1">{t('Language')}</p>{picker}<label className="block mt-3 text-sm">{t('First day of last period (for pregnancy mode)')}<input type="date" max={today} value={lmp} onChange={e=>e.target.value&&setLmp(e.target.value)} className="block border rounded-xl p-2"/></label></div>
+<button onClick={()=>{setCp(false);setRep(true)}} className="w-full rounded-full bg-[#FF5A6E] py-3 font-bold mb-3">{t('1-Click OB-GYN Summary')}</button>
+<button onClick={()=>{if(confirm(t('Delete all data on this phone?'))){Object.keys(localStorage).filter(k=>k.startsWith('maa4:')).forEach(k=>localStorage.removeItem(k));location.reload()}}} className="underline text-sm">{t('Delete my data')}</button></div>}
+
+<nav className="fixed bottom-0 inset-x-0 z-10 bg-white border-t border-rose-100"><div className="max-w-md mx-auto grid grid-cols-5">{NAV.map(([i,n],k)=><button key={n} aria-current={v===k} onClick={()=>setV(k)} className={'py-2 text-[11px] flex flex-col items-center '+(v===k?'text-[#FF5A6E] font-bold':'')}><Icon n={i}/>{t(n)}</button>)}</div></nav>
+
+{rep&&<div className="fixed inset-0 z-20 bg-black/60 grid place-items-center p-3 overflow-auto"><div role="dialog" aria-modal="true" className="bg-white rounded-3xl p-5 w-full max-w-md"><div id="report"><h2 className="text-xl font-extrabold">{title}</h2><p className="text-sm mb-3">{sub}</p>
+{rows.map(r=><p key={r[0]} className="border-b py-1 text-sm"><b>{r[0]}: </b>{r[1]}</p>)}<h3 className="font-bold mt-3">{t('Recent symptoms (30 days)')}</h3><ul className="list-disc pl-5 text-sm">{symL.map(s=><li key={s}>{s}</li>)}</ul><p className="text-xs mt-3">{foot}</p></div>
+<div className="flex flex-wrap gap-2 mt-4 no-print"><button className={ch(true)} onClick={copy}>{t(cp?'Copied':'Copy')}</button><button className={ch(false)} onClick={()=>window.print()}>{t('Print')}</button><button className={ch(false)} onClick={()=>setRep(false)}>{t('Close')}</button></div></div></div>}
+</div>}
+
+function App(){
+const [lang,setLang]=useState(()=>load('maa3:lang')||'en'),[tick,setTick]=useState(0),[menu,setMenu]=useState(false),[mode,setMode]=useState(0),[tags,setTags]=useState([]),[quiet,setQuiet]=useState(true),[tab,setTab]=useState(0),[date,setDate]=useState(''),[len,setLen]=useState(28),[modal,setModal]=useState(false),[done,setDone]=useState(''),[view,setView]=useState(0);
+const busy=useRef(false);pending.clear();
+const t=(s,...a)=>{let v=s;if(lang!=='en'){const k=key(lang,s),c=DICT[lang]?.[s]||load(k);if(c)v=c;else if(!failed.has(k))pending.add(s)}return v.replace(/\{(\d)\}/g,(m,i)=>a[i])};
+useEffect(()=>{document.documentElement.lang=lang;store('maa3:lang',lang)},[lang]);
+useEffect(()=>{if(busy.current||!pending.size)return;const l=lang,batch=[];let size=0;
+for(const s of pending){if(batch.length&&size+s.length>350)break;batch.push(s);size+=s.length}
+busy.current=true;ai(LANGS[l][1],batch).then(o=>o.forEach((v,i)=>store(key(l,batch[i]),v))).catch(()=>batch.forEach(s=>failed.add(key(l,s)))).finally(()=>{busy.current=false;setTick(x=>x+1)})});
+const fmt=d=>d.toLocaleDateString(LANGS[lang][2],{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+const range=(b,x,y)=>fmt(add(b,x))+' – '+fmt(add(b,y));
+const pill=on=>'rounded-full border-2 border-[#FF5A6E] px-4 py-2 font-semibold '+(on?'bg-[#FF5A6E]':'bg-white');
+const card='rounded-3xl border border-rose-100 bg-white p-5',sec='max-w-5xl mx-auto px-4 py-8',h2='text-2xl font-extrabold mb-3';
+const picker=<select aria-label="Language" value={lang} onChange={e=>{failed.clear();setDone('');setLang(e.target.value)}} className="rounded-full border-2 border-rose-200 bg-white px-3 py-2">{Object.entries(LANGS).map(([k,v])=><option key={k} value={k}>{v[0]}</option>)}</select>;
+const urgent=<div role="note" className="rounded-2xl border-2 border-red-600 p-4 font-semibold">{t(URGENT)}{lang!=='en'&&<p lang="en" className="mt-1 text-sm font-normal">{URGENT}</p>}</div>;
+const links=[['calc','Calculators'],['stage','Your stage'],['trust','Privacy']].map(([h,x])=><a key={h} href={'#'+h} onClick={()=>setMenu(false)}>{t(x)}</a>);
+
+function result(){
+if(!date)return <p>{t('Choose a date to see results.')}</p>;
+const d=new Date(date),gap=Math.round((new Date(today)-d)/864e5);
+if(gap<0||(tab===2&&gap>308)||(tab<2&&gap>len+7))return <p>{t('Please check the date. If your period is late or you may be pregnant, take a test or see a doctor.')}</p>;
+if(tab===2){const w=Math.floor(gap/7),f=FRUIT.filter(x=>x[0]<=w).pop();
+return <div><p className="text-xl font-bold">{t('Due date: {0}',fmt(add(d,280)))}</p><p>{t('Week {0}, day {1}',w,gap%7)} · {t(w<14?'First trimester':w<28?'Second trimester':'Third trimester')}</p>{f&&<p>{t('Baby size is about that of: {0}',t(f[1]))}</p>}
+<ul className="my-2">{SCANS.map(([n,a,b])=><li key={n} className="border-b py-1"><b>{t(n)}</b>: {range(d,a*7,b*7+6)}</li>)}</ul><small>{t('Your doctor decides tests and dates. A scan may change the due date.')}</small></div>}
+if(!(len>=21&&len<=45))return <p>{t('Enter a cycle length from 21 to 45.')}</p>;
+const ov=len-14;
+if(tab===0)return <div>{[1,2,3].map(c=><p key={c}>{t('Expected period {0}: {1}',c,fmt(add(d,len*c)))}</p>)}<p>{t('Fertile window: {0}',range(d,ov-5,ov))}</p></div>;
+const b=gap>ov?add(d,len):d;
+return <div><p className="font-bold">{t('Peak fertile days: {0}',range(b,ov-2,ov))}</p><p>{t('Fertile window: {0}',range(b,ov-5,ov))}</p><p>{t('Luteal phase: {0}',range(b,ov+1,len-1))}</p></div>}
+
+const submit=async e=>{e.preventDefault();if(!SIGNUP_URL)return setDone('none');try{const r=await fetch(SIGNUP_URL,{method:'POST',body:new FormData(e.target)});setDone(r.ok?'ok':'bad')}catch{setDone('bad')}};
+const failedNow=lang!=='en'&&[...failed].some(k=>k.startsWith(`maa3:${lang}:`));
+
+return <div>
+<header className="sticky top-0 z-10 bg-[#FFFDFB] border-b border-rose-100"><div className="max-w-5xl mx-auto px-4 py-2 flex items-center justify-between gap-3"><b className="text-xl flex gap-1"><Icon n="flower-2"/>MAA</b><nav className="hidden md:flex gap-5">{links}</nav><div className="flex gap-2"><button className={pill(true)+' !py-1'} onClick={()=>{setView(view?0:1);setMenu(false)}}>{t(view?'Website':'Open app')}</button>{picker}<button className="md:hidden" aria-label="Menu" aria-expanded={menu} onClick={()=>setMenu(!menu)}><Icon n="menu"/></button></div></div>
+{menu&&<div className="md:hidden flex flex-col gap-3 px-4 pb-3">{links}{picker}</div>}
+<p role="status" className="text-center text-xs">{busy.current||pending.size&&lang!=='en'?t('Translating…'):lang!=='en'?t('AI translation, not yet reviewed by a doctor.'):''}{failedNow&&<button className="underline ml-2" onClick={()=>{failed.clear();setTick(tick+1)}}>Translation unavailable for some text. Retry</button>}</p></header>
+{view?<MaaApp t={t} lang={lang} picker={picker} Icon={Icon} bump={()=>setTick(x=>x+1)}/>:<>
+<section className={sec+' grid md:grid-cols-2 gap-8'}><div><h1 className="text-4xl font-extrabold leading-snug">{t('Care begins with her.')}</h1><p className="my-4">{t('Periods, PCOS, fertility and pregnancy support made for Indian women.')}</p>
+<div className="flex flex-wrap gap-2"><a href="#calc" className={pill(true)}>{t('Try calculators')}</a><button className={pill(false)} onClick={()=>{setDone('');setModal(true)}}>{t('Join waitlist')}</button>{picker}</div></div>
+<div className={card+' !bg-[#FFF5F6] text-center'}><div className="flex flex-wrap justify-center gap-1">{MODES.map((m,i)=><button key={i} aria-pressed={i===mode} className={pill(i===mode)} onClick={()=>setMode(i)}>{t(m[0])}</button>)}</div>
+<div className="mx-auto my-4 w-48 h-48 rounded-full border-[14px] border-[#14B8A6] grid place-content-center p-2"><b>{t(MODES[mode][1])}</b></div><p>{t(MODES[mode][2])}</p>
+<div className="flex flex-wrap justify-center gap-1 my-3">{['Cramps','Bloating','Happy','Anxious','Tired'].map(s=><button key={s} aria-pressed={tags.includes(s)} className={'rounded-full border px-3 py-1 '+(tags.includes(s)?'bg-[#7C3AED] text-white':'bg-white')} onClick={()=>setTags(tags.includes(s)?tags.filter(x=>x!==s):[...tags,s])}>{t(s)}</button>)}</div>
+<label className="flex justify-center gap-2"><input type="checkbox" checked={quiet} onChange={e=>setQuiet(e.target.checked)}/>{t('Discreet Mode')}</label><p className="mt-2 rounded-2xl bg-[#241B35] text-white p-3">MAA: {t(quiet?'You have a reminder':'Your period is expected tomorrow')}</p></div></section>
+
+<section id="calc" className={sec}><h2 className={h2}>{t('Calculators')}</h2><div className={card}><div className="flex flex-wrap gap-2 mb-3">{['Period','Ovulation','Due date'].map((x,i)=><button key={x} aria-pressed={i===tab} className={pill(i===tab)} onClick={()=>setTab(i)}>{t(x)}</button>)}</div>
+<div className="flex flex-wrap gap-4 mb-3"><label>{t('First day of last period')}<input type="date" max={today} value={date} onChange={e=>setDate(e.target.value)} className="block border rounded-xl p-2"/></label>{tab<2&&<label>{t('Cycle length (days)')}<input type="number" min="21" max="45" value={len} onChange={e=>setLen(+e.target.value)} className="block border rounded-xl p-2"/></label>}</div>
+<div aria-live="polite">{result()}</div><p className="text-sm mt-3">{t('Estimates only. Not contraception. Your dates are not sent anywhere.')}</p></div></section>
+
+<section id="stage" className={sec}><h2 className={h2}>{t('Your stage')}</h2><div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">{CARDS.map(([i,a,b])=><article key={a} className={card}><Icon n={i}/><h3 className="font-bold">{t(a)}</h3><p>{t(b)}</p></article>)}</div></section>
+<section className={sec}><h2 className={h2}>{t('Secret Chats preview')}</h2><p>{t('Sample posts. The community is not open yet.')}</p>{POSTS.map(([h,x])=><div key={h} className={card+' mt-2'}><small>{h}</small><p>{t(x)}</p></div>)}</section>
+<section id="trust" className={sec}><h2 className={h2}>{t('Privacy')}</h2><p className="mb-3">{t('Our goals under the DPDP Act: clear consent, easy deletion, no sale of health data, and review by Indian OB-GYNs.')}</p>{urgent}<p className="text-sm mt-3">{t('MAA is for education and tracking. It does not replace an OB-GYN.')}</p></section>
+</>}
+{modal&&<div className="fixed inset-0 z-20 bg-black/60 grid place-items-center p-4" onKeyDown={e=>e.key==='Escape'&&setModal(false)}><form onSubmit={submit} role="dialog" aria-modal="true" className="bg-white rounded-3xl p-6 w-full max-w-sm space-y-3"><h2 className={h2}>{t('Join waitlist')}</h2>
+<select name="type" className="w-full border rounded-xl p-3">{['Patient','Clinic or doctor'].map(x=><option key={x} value={x}>{t(x)}</option>)}</select>
+<input autoFocus name="contact" required pattern="[^@\s]+@[^@\s]+\.[^@\s]+|[6-9][0-9]{9}" placeholder={t('Email or 10-digit mobile number')} className="w-full border rounded-xl p-3"/>
+<label className="flex gap-2 text-sm"><input type="checkbox" required/>{t('I agree to be contacted about MAA.')}</label><button className={pill(true)+' w-full'}>{t('Submit')}</button>
+<p role="status">{done&&t(done==='ok'?'Thank you. You are on the list.':done==='bad'?'Could not send. Please try again.':'Form checked, but nothing was sent. Sign-up is not connected yet.')}</p><button type="button" onClick={()=>setModal(false)}>{t('Close')}</button></form></div>}
+</div>}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
